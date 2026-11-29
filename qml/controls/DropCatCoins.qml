@@ -93,6 +93,9 @@ Item {
                 anchors.centerIn: parent
                 width: parent.width * 1.06
                 height: width
+                // the PNGs are 516 px; decode them at the size they are shown at
+                sourceSize: Qt.size(Math.ceil(width), Math.ceil(height))
+                mipmap: true
                 source: "qrc:/resources/images/cats/Catcoins/Catcoin-%1.png".arg(catcoin.catcoinIndex + 1)
             }
             Rectangle {
@@ -126,7 +129,6 @@ Item {
             onTriggered: {
                 let arrLevel = presenter.sizeModel[index];
                 let position = 0
-                console.log(arrLevel)
                 arrLevel.forEach(function (diameterColumns, i) {
                     if (diameterColumns < 0) {
                         position -= diameterColumns;
