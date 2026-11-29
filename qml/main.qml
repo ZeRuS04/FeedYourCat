@@ -87,10 +87,22 @@ ApplicationWindow {
             }
         }
     }
+    // Blur a one-time snapshot taken when the game is paused instead of the
+    // live screen (the falling food keeps moving, which re-ran the blur on
+    // every frame).
+    ShaderEffectSource {
+        id: pauseSnapshot
+
+        anchors.fill: stackViewLoader
+        sourceItem: pauseOverlay.visible ? stackViewLoader : null
+        live: false
+        visible: false
+    }
     FastBlur {
         anchors.fill: stackViewLoader
-        source: stackViewLoader
+        source: pauseSnapshot
         radius: 64
+        cached: true
         visible: pauseOverlay.visible
     }
     Item {
@@ -98,6 +110,7 @@ ApplicationWindow {
 
         anchors.fill: parent
         visible: Logic.sessionPaused && stackViewLoader.item.state === "game"
+        onVisibleChanged: if (visible) pauseSnapshot.scheduleUpdate()
 
         Column {
             anchors.centerIn: parent
