@@ -7,8 +7,12 @@ Item {
     property real __cof: width / 100
     property var catObject
     property bool timeIsOver: false
-    property alias longestFinishDuration: finishDelayTimer.interval
-    property alias longestStartDuration: startDelayTimer.interval
+    // true from the moment hide() is called until the next cat is shown
+    property bool hiding: false
+    // Longest show / hide animation of the current cat; filled in by the part
+    // animations when the cat's parts are created
+    property int longestFinishDuration: 0
+    property int longestStartDuration: 0
     property string catColor: {
         if (Math.random() > 0.5)
             return "Dark_Theme";
@@ -22,14 +26,37 @@ Item {
     signal changeEmotion(bool isGood)
 
     function hide(isFed) {
+        if (hiding)
+            return;
+        hiding = true;
+        startDelayTimer.stop();
         changeEmotion(isFed);
         root.reverseAnimation();
+        finishDelayTimer.interval = longestFinishDuration;
         finishDelayTimer.restart();
+    }
+    function __beginShow() {
+        if (!catObject || hiding)
+            return;
+        // the parts have been created by now and reported their durations
+        startDelayTimer.interval = longestStartDuration;
+        startDelayTimer.restart();
+        if (Logic.sessionPaused)
+            startDelayTimer.pause();
     }
 
     clip: true
-    Component.onCompleted: {
-        startDelayTimer.start();
+    onCatObjectChanged: {
+        startDelayTimer.stop();
+        finishDelayTimer.stop();
+        hiding = false;
+        if (!catObject) {
+            longestStartDuration = 0;
+            longestFinishDuration = 0;
+            return;
+        }
+        timeIsOver = false;
+        Qt.callLater(root.__beginShow);
     }
 
     AdvancedTimer {
@@ -45,9 +72,6 @@ Item {
         id: startDelayTimer
         interval: 0
 
-        onIntervalChanged: {
-            startDelayTimer.restart();
-        }
         onTriggered: {
             root.showAnimationFinished()
         }
@@ -126,10 +150,7 @@ Item {
                         target: root
 
                         function onReverseAnimation() {
-                            var from = propAnimation.from;
-                            propAnimation.from = propAnimation.to;
-                            propAnimation.to = from;
-                            propAnimation.start();
+                            propAnimation.reverseToHidden();
                         }
                     }
 
@@ -146,6 +167,21 @@ Item {
                             delayTimer.resume();
                             propAnimation.resume();
                         }
+                    }
+
+                    // Animate back to the hidden value. If the delayed show
+                    // animation has not started yet, the part is still hidden:
+                    // just cancel it instead of flashing it in and out.
+                    function reverseToHidden() {
+                        if (delayTimer.running || delayTimer.paused) {
+                            delayTimer.stop();
+                            return;
+                        }
+                        const hiddenValue = propAnimation.from;
+                        propAnimation.stop();
+                        propAnimation.from = propAnimation.target[propAnimation.property];
+                        propAnimation.to = hiddenValue;
+                        propAnimation.start();
                     }
 
                     property int delay: 0
@@ -246,10 +282,7 @@ Item {
                         function onReverseAnimation() {
                             if (cloudDelegateImage.containsFood)
                                 return;
-                            var from = propAnimation.from;
-                            propAnimation.from = propAnimation.to;
-                            propAnimation.to = from;
-                            propAnimation.start();
+                            propAnimation.reverseToHidden();
                         }
                     }
                     property Connections connection2: Connections {
@@ -266,6 +299,21 @@ Item {
                             propAnimation.resume()
                         }
                     }
+                    // Animate back to the hidden value. If the delayed show
+                    // animation has not started yet, the part is still hidden:
+                    // just cancel it instead of flashing it in and out.
+                    function reverseToHidden() {
+                        if (delayTimer.running || delayTimer.paused) {
+                            delayTimer.stop();
+                            return;
+                        }
+                        const hiddenValue = propAnimation.from;
+                        propAnimation.stop();
+                        propAnimation.from = propAnimation.target[propAnimation.property];
+                        propAnimation.to = hiddenValue;
+                        propAnimation.start();
+                    }
+
                     property int delay: 0
 
                     target: cloudDelegateImage

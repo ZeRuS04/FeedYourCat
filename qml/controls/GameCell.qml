@@ -63,6 +63,8 @@ MouseArea {
     ]
     onStateChanged: {
         isFed = false;
+        // a new cat (or an empty cell) never inherits the previous cat's countdown
+        waitTimer.stop();
         if (state !== "nothing") {
             catImage.timeIsOver = false;
             if (!Logic.session.isTestMode) {
@@ -70,7 +72,7 @@ MouseArea {
                 if (state === "tiger") {
                     waitTimer.interval *= Logic.session.tigerTimeFactor;
                 }
-                waitTimer.start();
+                // the countdown starts once the cat is fully shown (onShowAnimationFinished)
             }
         }
     }
@@ -80,7 +82,7 @@ MouseArea {
         }
 
         if (!Logic.session.isTestMode) {
-            if (state == "nothing" || catImage.timeIsOver) {
+            if (state == "nothing" || catImage.timeIsOver || catImage.hiding) {
                 return;
             }
             root.feed(state);
@@ -98,7 +100,8 @@ MouseArea {
         id: waitTimer
 
         onTriggered: {
-            catImage.hide(isFed);
+            if (root.state !== "nothing")
+                catImage.hide(isFed);
         }
     }
     Connections {
@@ -161,12 +164,15 @@ MouseArea {
                                             : root.state === "tiger" ? Constants.tigersCatalog[Math.abs(Logic.session.area[cellIndex]) - 1]
                                                                      : null
             onHideAnimationFinished: {
-                Logic.session.hideCat(root.cellIndex, root.isFed);
+                if (root.state !== "nothing")
+                    Logic.session.hideCat(root.cellIndex, root.isFed);
             }
             onShowAnimationFinished: {
-                if (!Logic.session.isTestMode && root.state !== "nothing") {
-                    waitTimer.interval = Math.floor(Math.random() * (Logic.session.maximumCatDelay - Logic.session.minimumCatDelay)) + Logic.session.minimumCatDelay;
-                    waitTimer.start();
+                if (!Logic.session.isTestMode && root.state !== "nothing"
+                        && !root.isFed && !catImage.hiding) {
+                    waitTimer.restart();
+                    if (Logic.sessionPaused)
+                        waitTimer.pause();
                 }
             }
         }
