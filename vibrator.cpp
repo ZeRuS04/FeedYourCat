@@ -56,7 +56,7 @@ void Vibrator::vibrate(int milliseconds)
         qDebug() << "Vibration failed";
 }
 
-#else
+#elif !defined(Q_OS_IOS)
 
 void Vibrator::vibrate(int milliseconds)
 {
