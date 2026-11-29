@@ -203,7 +203,6 @@ Item {
                         root.gameOver(sessionObj.totalSessionTime, sessionObj.fedCat);
                         multiplier = 1;
                         Vibrator.vibrate(500);
-                        Vibrator.vibrate(500);
                     } else {
                         timeLeft += rewardForTiger;
                         Vibrator.vibrate(500);
