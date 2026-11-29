@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="splashScreenTheme">
         <item name="android:windowBackground">@drawable/splashscreen</item>
+        <!-- The game follows the system dark mode with its own dark theme;
+             don't let the system (e.g. MIUI dark mode) dim it a second time -->
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 </resources>
