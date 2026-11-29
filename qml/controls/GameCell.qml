@@ -30,7 +30,10 @@ MouseArea {
             return;
         }
 
-        Vibrator.vibrate(120);
+        if (type === "tiger")
+            Vibrator.tiger();
+        else
+            Vibrator.feed();
         isFed = true;
         catImage.hide(isFed);
     }

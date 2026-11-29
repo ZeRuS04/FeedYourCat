@@ -202,10 +202,10 @@ Item {
                         root.lastTime = sessionObj.totalSessionTime;
                         root.gameOver(sessionObj.totalSessionTime, sessionObj.fedCat);
                         multiplier = 1;
-                        Vibrator.vibrate(500);
+                        Vibrator.gameOver();
                     } else {
                         timeLeft += rewardForTiger;
-                        Vibrator.vibrate(500);
+                        Vibrator.penalty();
                     }
                     area[index] = 0;
                     areaChanged();
