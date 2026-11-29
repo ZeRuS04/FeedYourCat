@@ -6,7 +6,6 @@
         <application android:name="org.qtproject.qt.android.bindings.QtApplication"
         android:hardwareAccelerated="true"
         android:label="Feed Your Cat"
-        android:requestLegacyExternalStorage="true"
         android:allowBackup="true"
         android:fullBackupOnly="false"
         android:icon="@drawable/icon">

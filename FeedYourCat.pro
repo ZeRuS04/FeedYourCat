@@ -1,6 +1,6 @@
 QT += quick quickcontrols2 svg core
 
-CONFIG += c++11
+CONFIG += c++17
 
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
@@ -25,8 +25,8 @@ lupdate_only {
                 qml/pages/Pause.qml \
                 qml/pages/Rules.qml \
                 qml/pages/Score.qml \
-                qml/pages/Swttinga.qml \
-                qml/singletones/ThemeManager.qml
+                qml/pages/Settings.qml \
+                qml/singletons/ThemeManager.qml
 
 }
 
@@ -54,12 +54,19 @@ DISTFILES += \
     android/gradlew.bat \
     android/res/values/libs.xml
 
+APP_VERSION = 1.0.0
+APP_BUILD = 1000
+
 android {
-ANDROID_PACKAGE_SOURCE_DIR = \
-    $$PWD/android
-    ANDROID_VERSION_CODE = "950"
-    ANDROID_VERSION_NAME = "0.9.5"
+    ANDROID_PACKAGE_SOURCE_DIR = $$PWD/android
+    ANDROID_VERSION_CODE = $$APP_BUILD
+    ANDROID_VERSION_NAME = $$APP_VERSION
+    # Google Play: new apps and updates must target API 36 (from 2026-08-31)
+    ANDROID_TARGET_SDK_VERSION = 36
+    # Google Play: native libraries must support 16 KB memory pages
+    QMAKE_LFLAGS += -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
 }
+
 
 TRANSLATIONS += QmlLanguage_ru.ts
 HEADERS += \
