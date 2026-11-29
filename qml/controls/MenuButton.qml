@@ -116,7 +116,7 @@ QQC2.Button {
         }
     }
     onClicked: {
-        Vibrator.vibrate(120);
+        Vibrator.tap();
         SoundManager.buttonClickPlay();
     }
 }

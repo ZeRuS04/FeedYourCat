@@ -318,7 +318,7 @@ Controls.BasePage {
                         Logic.vibrationEnabled = checked;
                         Vibrator.setEnabled(checked);
                         if (checked) {
-                            Vibrator.vibrate(300);
+                            Vibrator.feed();
                         }
                         if (root.__completed) {
                             SoundManager.feedCatPlay();
