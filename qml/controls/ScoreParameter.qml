@@ -83,9 +83,21 @@ Item {
                     top: parent.top
                     margins: (root.value > 1 ? -1 : 1) *  backgroundBorder.border.width * 2
                 }
-                width: Math.min((parent.width - iconLoader.width / 6 * 5 - anchors.margins * 2) * root.value
-                                + iconLoader.width / 6 * 5,
-                                parent.width)
+                // Animate only noticeable jumps (time rewards). The regular
+                // 100 ms countdown steps are about a pixel wide; animating them
+                // made the inner shadow below re-render on every frame.
+                property real targetWidth: Math.min((parent.width - iconLoader.width / 6 * 5 - anchors.margins * 2) * root.value
+                                                    + iconLoader.width / 6 * 5,
+                                                    parent.width)
+                onTargetWidthChanged: {
+                    if (widthAnimation.running || Math.abs(targetWidth - width) > 4) {
+                        widthAnimation.to = targetWidth;
+                        widthAnimation.restart();
+                    } else {
+                        width = targetWidth;
+                    }
+                }
+                Component.onCompleted: width = targetWidth
                 radius: background.radius
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
@@ -109,10 +121,12 @@ Item {
                         duration: 100
                     }
                 }
-                Behavior on width {
-                    NumberAnimation {
-                        duration: 100
-                    }
+                NumberAnimation {
+                    id: widthAnimation
+
+                    target: innerBarRect
+                    property: "width"
+                    duration: 100
                 }
             }
         }
