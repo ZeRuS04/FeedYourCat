@@ -9,9 +9,8 @@
 
 int main(int argc, char *argv[])
 {
-    qputenv("QT_AUTO_SCREEN_SCALE_FACTOR", "1");
-    Vibrator vibrator;
     QGuiApplication app(argc, argv);
+    Vibrator vibrator;
     app.setOrganizationName("Eugene Sinel");
     app.setOrganizationDomain("eugene.sinel.com");
     app.setApplicationName("Feed Your Cat");
