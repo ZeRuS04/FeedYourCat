@@ -155,7 +155,10 @@ Controls.BasePage {
                     value: !!Logic.session && (Logic.session.timeLeft / (Logic.time * 1000)) || 0
                     state: "time_bar"
                     enabled: !Logic.sessionPaused
-                    layer.enabled: true
+                    // Only needed for the translucent look while paused; when always
+                    // on, the running clock hands re-rendered the whole widget
+                    // offscreen on every frame.
+                    layer.enabled: opacity < 1
                     opacity: enabled ? 1.0 : 0.5
                 }
             }
