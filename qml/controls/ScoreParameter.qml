@@ -181,10 +181,17 @@ Item {
                 }
             }
 
-            ShaderEffectSource {
+            // Circle used only as a mask for the red overlay (a recursive
+            // ShaderEffectSource of clockBack no longer works as a mask in newer Qt,
+            // so the overlay showed up as a square).
+            Rectangle {
                 id: mask
 
-                sourceItem: clockBack
+                anchors.fill: parent
+                radius: width / 2
+                antialiasing: true
+                visible: false
+                layer.enabled: true
             }
             RadialGradient {
                 id: redOverlay
@@ -201,7 +208,9 @@ Item {
                     effect: MultiEffect {
                         maskEnabled: true
                         maskSource: mask
-                        antialiasing: true
+                        // Smooth (anti-aliased) mask edge
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
                     }
                 }
             }
