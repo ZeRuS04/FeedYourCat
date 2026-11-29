@@ -209,6 +209,7 @@ Item {
                         Vibrator.vibrate(500);
                     }
                     area[index] = 0;
+                    areaChanged();
                     return;
                 }
 
