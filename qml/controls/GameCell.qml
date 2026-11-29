@@ -132,17 +132,24 @@ MouseArea {
             }
         }
     }
-    ShaderEffectSource {
+    // Rounded-corner mask for the cat. Only its shape matters, so a static
+    // hidden item is enough (it was a live snapshot of backgroundRect).
+    Rectangle {
         id: mask
 
-        sourceItem: backgroundRect
+        anchors.fill: parent
+        radius: backgroundRect.radius
+        antialiasing: true
+        visible: false
+        layer.enabled: true
     }
     Item {
         id: catContainer
 
         anchors.fill: parent
         layer {
-            enabled: true
+            // no offscreen pass for empty cells
+            enabled: root.state !== "nothing" || catContainer.opacity > 0
             effect: MultiEffect {
                 maskEnabled: true
                 maskSource: mask
@@ -188,6 +195,8 @@ MouseArea {
 
             anchors.fill: parent
             opacity: 0
+            // its shadow layer costs an offscreen pass even when transparent
+            visible: opacity > 0
             onNeedShowChanged: if (needShow && opacity === 0 && !catImage.timeIsOver) opacityAnimation.start()
 
             Connections {

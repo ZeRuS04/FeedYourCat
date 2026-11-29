@@ -45,7 +45,6 @@ Item {
             startDelayTimer.pause();
     }
 
-    clip: true
     onCatObjectChanged: {
         startDelayTimer.stop();
         finishDelayTimer.stop();
