@@ -1,5 +1,6 @@
 import QtQuick
 import Singletons 1.0
+import "../helpers/Constants.js" as Constants
 
 Item {
     id: root
@@ -95,35 +96,27 @@ Item {
         delegate: Image {
             id: delegateImage
 
-            property int rotation: catObject.parts[modelData].split(";")[2].split(",")[0]
+            readonly property var spec: Constants.partSpec(catObject.parts[modelData])
+            property int rotation: spec.rotation
 
-            x: catObject.parts[modelData].split(";")[0].split(",")[0] * root.__cof
-            y: catObject.parts[modelData].split(";")[0].split(",")[1] * root.__cof
-            width: catObject.parts[modelData].split(";")[1].split(",")[0] * root.__cof
-            height: catObject.parts[modelData].split(";")[1].split(",")[1] * root.__cof
+            x: spec.x * root.__cof
+            y: spec.y * root.__cof
+            width: spec.width * root.__cof
+            height: spec.height * root.__cof
             sourceSize.width: width
             sourceSize.height: height
             source: catObject["catImagePrefix"].replace("%THEME%", root.catColor/*ThemeManager.currentTheme.catalogName*/) + modelData + ".svg"
 
             Component.onCompleted: {
-                if (catObject.parts[modelData].split(";").length > 3) {
-                    var animArray = catObject.parts[modelData].split(";")[3].split("|");
-                    for (var i = 0; i < animArray.length; ++i) {
-                        var animObj;
-                        try {
-                            animObj = JSON.parse(animArray[i]);
-                            animationComponent.createObject(delegateImage, animObj);
-                        } catch (err) {
-                            console.warn(err.name + ":", err.message, "\n", animArray[i])
-                        }
-                    }
-                }
+                for (var i = 0; i < spec.animations.length; ++i)
+                    animationComponent.createObject(delegateImage, spec.animations[i]);
             }
 
             transform: Rotation {
                 property point rotationPoint: {
-                    return Qt.point((parseInt(catObject.parts[modelData].split(";")[2].split(",")[1] - catObject.parts[modelData].split(";")[0].split(",")[0]) * root.__cof),
-                                    (parseInt(catObject.parts[modelData].split(";")[2].split(",")[2] - catObject.parts[modelData].split(";")[0].split(",")[1]) * root.__cof))
+                    const spec = delegateImage.spec;
+                    return Qt.point((parseInt(spec.pivotX - spec.x) * root.__cof),
+                                    (parseInt(spec.pivotY - spec.y) * root.__cof))
                 }
 
                 angle: delegateImage.rotation
@@ -217,43 +210,31 @@ Item {
         delegate: Image {
             id: cloudDelegateImage
 
-            property int rotation: catObject.clouds[modelData].split(";").length >= 3 ? Number(catObject.clouds[modelData].split(";")[2].split(",")[0])
-                                                                               : 0
+            readonly property var spec: Constants.partSpec(catObject.clouds[modelData])
+            property int rotation: spec.hasRotation ? spec.rotation : 0
             property bool containsFood: model.index === (cloudRepeater.count - 1)
 
-            x: catObject.clouds[modelData].split(";")[0].split(",")[0] * root.__cof
-            y: catObject.clouds[modelData].split(";")[0].split(",")[1] * root.__cof
-            width: catObject.clouds[modelData].split(";")[1].split(",")[0] * root.__cof
-            height: catObject.clouds[modelData].split(";")[1].split(",")[1] * root.__cof
+            x: spec.x * root.__cof
+            y: spec.y * root.__cof
+            width: spec.width * root.__cof
+            height: spec.height * root.__cof
             sourceSize.width: width
             sourceSize.height: height
             source: catObject["cloudImagePrefix"].replace("%THEME%", ThemeManager.currentTheme.catalogName) + modelData + ".svg"
 
             Component.onCompleted: {
-                if (catObject.clouds[modelData].split(";").length > 3) {
-                    var animArray = catObject.clouds[modelData].split(";")[3].split("|");
-                    var animObj;
-                    for (var i = 0; i < animArray.length; ++i) {
-                        try {
-                            animObj = JSON.parse(animArray[i]);
-                            animationComponent.createObject(cloudDelegateImage, animObj);
-                        } catch (err) {
-                            console.warn(err.name + ":", err.message, "\n", animArray[i])
-                        }
-                    }
-                }
+                for (var i = 0; i < spec.animations.length; ++i)
+                    animationComponent.createObject(cloudDelegateImage, spec.animations[i]);
 
                 if (containsFood)
                     sausageComponent.createObject(cloudDelegateImage)
             }
             transform: Rotation {
                 property var rotationPoint: {
-                    if (!catObject.clouds[modelData]
-                            || catObject.clouds[modelData].split(";").length < 3
-                            || catObject.clouds[modelData].split(";")[2].split(",").length < 3)
+                    const spec = cloudDelegateImage.spec;
+                    if (!spec.hasPivot)
                         return undefined;
-                    var map = cloudDelegateImage.mapFromItem(root, parseInt(catObject.clouds[modelData].split(";")[2].split(",")[1]),
-                                              parseInt(catObject.clouds[modelData].split(";")[2].split(",")[2]))
+                    var map = cloudDelegateImage.mapFromItem(root, parseInt(spec.pivotX), parseInt(spec.pivotY))
                     return Qt.point(map.x, map.y)
                 }
 

@@ -142,3 +142,42 @@ var tigersCatalog = [
 var catBackgrounds = ["#00DFCF","#D13FBF","#FD948E","#ABE388","#D27AFF","#E6E68A"]
 var catBorders = ["#009294","#88008A","#FF4D0D","#006428","#B420FF","#946C00"]
 
+
+// Parsed form of a part/cloud entry of the catalogs above:
+// "x,y;width,height;rotation,pivotX,pivotY;{animation}|{animation}".
+// Parsed once per entry and cached, instead of splitting the string in every
+// binding each time a cat appears.
+var __specCache = {};
+function partSpec(spec) {
+    var cached = __specCache[spec];
+    if (cached)
+        return cached;
+    var fields = spec.split(";");
+    var pos = fields[0].split(",");
+    var size = fields[1].split(",");
+    var rot = fields.length > 2 ? fields[2].split(",") : [];
+    var animations = [];
+    if (fields.length > 3) {
+        fields[3].split("|").forEach(function (text) {
+            try {
+                animations.push(JSON.parse(text));
+            } catch (err) {
+                console.warn(err.name + ":", err.message, "\n", text);
+            }
+        });
+    }
+    cached = {
+        "x": Number(pos[0]),
+        "y": Number(pos[1]),
+        "width": Number(size[0]),
+        "height": Number(size[1]),
+        "hasRotation": fields.length > 2,
+        "rotation": rot.length > 0 ? Number(rot[0]) : 0,
+        "hasPivot": rot.length >= 3,
+        "pivotX": rot.length >= 3 ? Number(rot[1]) : 0,
+        "pivotY": rot.length >= 3 ? Number(rot[2]) : 0,
+        "animations": animations
+    };
+    __specCache[spec] = cached;
+    return cached;
+}
