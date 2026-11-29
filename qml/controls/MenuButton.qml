@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Controls.Basic
+import QtQuick.Controls.impl
 import Qt5Compat.GraphicalEffects
 
 import Singletons 1.0
@@ -93,7 +94,7 @@ QQC2.Button {
             anchors.centerIn: parent
             spacing: 3
 
-            QQC2.IconImage {
+            IconImage {
                 height: label.height
                 anchors.verticalCenter: parent.verticalCenter
                 source: root.icon.source
