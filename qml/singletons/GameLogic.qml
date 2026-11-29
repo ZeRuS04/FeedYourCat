@@ -263,6 +263,8 @@ Item {
                 id: mainGameTimer
 
                 interval: sessionObj.time
+                // timeLeft drives the time bar and tick() the total session time
+                ticking: true
                 onTick: function (time) { sessionObj.totalSessionTime += time; }
                 onTriggered: {
                     if (!isTestMode) {
