@@ -9,6 +9,12 @@
 
 int main(int argc, char *argv[])
 {
+    // By default the threaded render loop advances animations by a fixed vsync
+    // step per frame, so dropped frames slow animations down and they then jump
+    // to catch up. Drive animations by wall-clock time instead.
+    if (!qEnvironmentVariableIsSet("QSG_USE_SIMPLE_ANIMATION_DRIVER"))
+        qputenv("QSG_USE_SIMPLE_ANIMATION_DRIVER", "1");
+
     QGuiApplication app(argc, argv);
     Vibrator vibrator;
     app.setOrganizationName("Eugene Sinel");
