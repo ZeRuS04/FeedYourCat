@@ -325,8 +325,9 @@ Item {
                         horizontalCenterOffset: -1
                     }
 
-                    width: parent.width < parent.height ? parent.width / 1.6 : implicitWidth
-                    height: parent.height < parent.width ? parent.height / 1.6 : implicitHeight
+                    width: parent.width / 1.6
+                    height: parent.height / 1.6
+                    fillMode: Image.PreserveAspectFit
 
                     source: {
                         switch (type) {
