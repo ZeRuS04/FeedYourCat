@@ -19,6 +19,7 @@ private:
     bool m_enabled;
 #if defined(Q_OS_ANDROID)
     QJniObject m_vibratorService;
+    bool m_hasVibrator = false;
 #endif
 };
 

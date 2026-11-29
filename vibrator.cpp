@@ -18,6 +18,9 @@ Vibrator::Vibrator(QObject *parent) : QObject(parent), m_enabled(true)
     m_vibratorService = appCtx.callObjectMethod("getSystemService",
                                                 "(Ljava/lang/String;)Ljava/lang/Object;",
                                                 serviceName.object<jstring>());
+    // hasVibrator() is a binder call; ask once instead of on every tap
+    m_hasVibrator = m_vibratorService.isValid()
+                    && m_vibratorService.callMethod<jboolean>("hasVibrator", "()Z");
 #endif
 }
 
@@ -32,11 +35,7 @@ void Vibrator::vibrate(int milliseconds)
 {
     if (!m_enabled)
         return;
-    if (!m_vibratorService.isValid()) {
-        qDebug() << "No vibrator service available";
-        return;
-    }
-    if (!m_vibratorService.callMethod<jboolean>("hasVibrator", "()Z"))
+    if (!m_hasVibrator)
         return;
 
     if (QNativeInterface::QAndroidApplication::sdkVersion() >= 26) {
