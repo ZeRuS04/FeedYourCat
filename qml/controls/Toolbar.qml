@@ -47,14 +47,20 @@ ToolBar {
 
     background: null
 
+    // Since Qt 6.9 a window header gets the safe area (notch / Dynamic Island)
+    // as topPadding. Let the background extend under it, keep buttons below it.
     Rectangle {
-        anchors.fill: parent
+        anchors {
+            fill: parent
+            topMargin: -root.topPadding
+        }
         color: ThemeManager.currentTheme["toolbarBackgroundColor"]
         opacity: ThemeManager.currentTheme["toolbarBackgroundOpacity"]
 
         RowLayout {
             anchors {
                 fill: parent
+                topMargin: root.topPadding
                 leftMargin: 20
                 rightMargin: 20
             }
@@ -68,7 +74,7 @@ ToolBar {
                 id: centerItem
 
                 Layout.fillWidth: visible
-                Layout.preferredHeight: root.height
+                Layout.preferredHeight: root.availableHeight
 
                 ScorePanel {
                     id: scorePanel
