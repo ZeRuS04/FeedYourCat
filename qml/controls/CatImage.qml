@@ -218,7 +218,7 @@ Item {
         delegate: Image {
             id: cloudDelegateImage
 
-            property int rotation: catObject.clouds[modelData].split(";") >= 3 ? catObject.clouds[modelData].split(";")[2].split(",")[0]
+            property int rotation: catObject.clouds[modelData].split(";").length >= 3 ? Number(catObject.clouds[modelData].split(";")[2].split(",")[0])
                                                                                : 0
             property bool containsFood: model.index === (cloudRepeater.count - 1)
 
