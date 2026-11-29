@@ -135,6 +135,11 @@ And do not touch tigers!</source>
         <translation>Тема</translation>
     </message>
     <message>
+        <location filename="qml/pages/Settings.qml" line="275"/>
+        <source>System theme</source>
+        <translation>Как в системе</translation>
+    </message>
+    <message>
         <location filename="qml/pages/Settings.qml" line="345"/>
         <source>Light</source>
         <translation>Светлая</translation>

@@ -14,12 +14,18 @@ QtObject {
             default: return __darkTheme;
         }
     }
-    property int currentThemeIndex: 0
+    // 0 = follow the system color scheme, 1 = light, 2 = dark
+    property int themeMode: 0
+    readonly property bool followsSystem: themeMode === 0
+    readonly property bool systemIsDark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    // 0 = light, 1 = dark; updates live when the system scheme changes
+    readonly property int currentThemeIndex: followsSystem ? (systemIsDark ? 1 : 0)
+                                                           : (themeMode === 2 ? 1 : 0)
     property var __lightTheme: null
     property var __darkTheme: null
 
     property Settings settings: Settings {
-        property alias currentThemeIndex: root.currentThemeIndex
+        property alias themeMode: root.themeMode
     }
 
     property ListModel themesModel: ListModel {
