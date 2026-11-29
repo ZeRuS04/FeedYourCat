@@ -26,10 +26,12 @@ ApplicationWindow {
     visibility: Qt.platform.os === "android" ? Window.FullScreen
                                              : Window.Windowed
     title: qsTr("Feed your cat")
-    color: "#D3D3EB"
+    // Same as the top of the page background, so the safe-area strip under the
+    // notch / Dynamic Island (outside the content area since Qt 6.9) blends in
+    color: ThemeManager.currentTheme["backgroundGradColor1"]
     header: Controls.Toolbar {
         visible: false
-        height: 70
+        height: 70 + topPadding
         stack: stackViewLoader.item
     }
     Component.onCompleted: {
@@ -79,7 +81,7 @@ ApplicationWindow {
                 duration: 500
                 easing.type: Easing.OutQuad;
                 onFinished: {
-                    root.header.height = Qt.binding(function() { return 70 })
+                    root.header.height = Qt.binding(function() { return 70 + root.header.topPadding })
                     root.header.visible = true
                 }
             }
