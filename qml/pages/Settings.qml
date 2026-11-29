@@ -272,20 +272,36 @@ Controls.BasePage {
                     }
                 }
                 Controls.Switch {
+                    id: systemThemeSwitch
+
+                    height: 80
+                    width: parent.width
+                    text: qsTr("System theme")
+                    checked: ThemeManager.followsSystem
+                    uncheckedIcon: "qrc:/resources/icons/on.svg"
+                    checkedIcon: "qrc:/resources/icons/off.svg"
+                    onClicked: {
+                        // turning it off keeps the theme that is shown right now
+                        ThemeManager.themeMode = checked ? 0
+                                                         : ThemeManager.currentThemeIndex + 1;
+                        // clicking replaced the binding with a fixed value
+                        checked = Qt.binding(function() { return ThemeManager.followsSystem; });
+                        SoundManager.feedCatPlay();
+                    }
+                }
+                Controls.Switch {
                     id: themeSwitch
 
                     height: 80
                     width: parent.width
                     text: qsTr("Theme")
-                    checked:  ThemeManager.currentThemeIndex === 0
+                    // shows the theme in use; choosing one stops following the system
+                    checked: ThemeManager.currentThemeIndex === 0
                     uncheckedIcon: "qrc:/resources/icons/sun.svg"
                     checkedIcon: "qrc:/resources/icons/moon.svg"
                     onClicked: {
-                        if (checked) {
-                            ThemeManager.currentThemeIndex = 0;
-                        } else {
-                            ThemeManager.currentThemeIndex = 1;
-                        }
+                        ThemeManager.themeMode = checked ? 1 : 2;
+                        checked = Qt.binding(function() { return ThemeManager.currentThemeIndex === 0; });
                         SoundManager.feedCatPlay();
                     }
                 }
