@@ -1,13 +1,23 @@
 #include "vibrator.h"
 #include <QDebug>
 
+#if defined(Q_OS_ANDROID)
+#include <QCoreApplication>
+#include <QJniEnvironment>
+#endif
+
 Vibrator::Vibrator(QObject *parent) : QObject(parent), m_enabled(true)
 {
 #if defined(Q_OS_ANDROID)
-    QJniObject vibroString = QJniObject::fromString("vibrator");
-    QJniObject activity = QJniObject::callStaticObjectMethod("org/qtproject/qt/android/QtNative", "activity", "()Landroid/app/Activity;");
-    QJniObject appctx = activity.callObjectMethod("getApplicationContext","()Landroid/content/Context;");
-    vibratorService = appctx.callObjectMethod("getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;", vibroString.object<jstring>());
+    QJniObject activity = QJniObject::callStaticObjectMethod(
+        "org/qtproject/qt/android/QtNative", "activity", "()Landroid/app/Activity;");
+    if (!activity.isValid())
+        return;
+    QJniObject appCtx = activity.callObjectMethod("getApplicationContext", "()Landroid/content/Context;");
+    QJniObject serviceName = QJniObject::fromString("vibrator");
+    m_vibratorService = appCtx.callObjectMethod("getSystemService",
+                                                "(Ljava/lang/String;)Ljava/lang/Object;",
+                                                serviceName.object<jstring>());
 #endif
 }
 
@@ -15,22 +25,41 @@ void Vibrator::setEnabled(bool value)
 {
     m_enabled = value;
 }
+
 #if defined(Q_OS_ANDROID)
 
-void Vibrator::vibrate(int milliseconds) {
+void Vibrator::vibrate(int milliseconds)
+{
     if (!m_enabled)
         return;
-    if (vibratorService.isValid()) {
-        jlong ms = milliseconds;
-        jboolean hasvibro = vibratorService.callMethod<jboolean>("hasVibrator", "()Z");
-        vibratorService.callMethod<void>("vibrate", "(J)V", ms);
-    } else {
+    if (!m_vibratorService.isValid()) {
         qDebug() << "No vibrator service available";
+        return;
     }
+    if (!m_vibratorService.callMethod<jboolean>("hasVibrator", "()Z"))
+        return;
+
+    if (QNativeInterface::QAndroidApplication::sdkVersion() >= 26) {
+        // -1 == VibrationEffect.DEFAULT_AMPLITUDE
+        QJniObject effect = QJniObject::callStaticObjectMethod(
+            "android/os/VibrationEffect", "createOneShot", "(JI)Landroid/os/VibrationEffect;",
+            jlong(milliseconds), jint(-1));
+        if (effect.isValid())
+            m_vibratorService.callMethod<void>("vibrate", "(Landroid/os/VibrationEffect;)V", effect.object());
+    } else {
+        // Deprecated since API 26, only used on older devices
+        m_vibratorService.callMethod<void>("vibrate", "(J)V", jlong(milliseconds));
+    }
+
+    QJniEnvironment env;
+    if (env.checkAndClearExceptions())
+        qDebug() << "Vibration failed";
 }
 
 #else
-void Vibrator::vibrate(int milliseconds) {
+
+void Vibrator::vibrate(int milliseconds)
+{
     Q_UNUSED(milliseconds);
 }
 
