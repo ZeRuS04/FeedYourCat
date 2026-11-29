@@ -1,61 +1,100 @@
 import QtQuick
 
+// A pausable countdown timer.
+//
+// - triggered() is emitted exactly once per countdown (once per period when
+//   repeat is true).
+// - Only timers with `ticking: true` wake up every `delta` ms, update timeLeft
+//   and emit tick(); all others wait for the whole remaining time in one go and
+//   account for elapsed time when paused.
 QtObject {
     id: root
 
     property int interval: 0
     property int timeLeft: 0
     property int delta: 100
-    property alias running: timer.running
+    property bool ticking: false
     property bool repeat: false
     property bool paused: false
+    readonly property bool running: timer.running
 
-    signal tick(time: int);
+    signal tick(time: int)
     signal triggered()
 
     function start() {
-        if (running)
+        if (timer.running)
             return;
-        timer.stop();
-        timeLeft = interval;
-        timer.start();
+        restart();
     }
     function restart() {
-        timer.stop();
+        paused = false;
         timeLeft = interval;
-        timer.start();
+        __arm();
     }
     function stop() {
-        timeLeft = 0;
+        paused = false;
         timer.stop();
+        timeLeft = 0;
     }
     function pause() {
-        if (timer.running) {
-            timer.stop();
-            paused = true;
+        if (!timer.running)
+            return;
+        if (!ticking) {
+            const elapsed = Math.min(Date.now() - __armedAt, __step);
+            timeLeft = Math.max(0, timeLeft - elapsed);
         }
+        timer.stop();
+        paused = true;
     }
     function resume() {
-        if (root.paused) {
-            root.paused = false;
-            timer.start();
-        }
+        if (!paused)
+            return;
+        paused = false;
+        __arm();
     }
+
+    property double __armedAt: 0
+    property int __step: 0
+
+    function __arm() {
+        timer.stop();
+        if (timeLeft <= 0) {
+            __finish();
+            return;
+        }
+        __step = ticking ? Math.min(timeLeft, delta) : timeLeft;
+        __armedAt = Date.now();
+        timer.interval = __step;
+        timer.start();
+    }
+    function __finish() {
+        timeLeft = 0;
+        if (repeat) {
+            timeLeft = interval;
+            if (timeLeft > 0) {
+                __step = ticking ? Math.min(timeLeft, delta) : timeLeft;
+                __armedAt = Date.now();
+                timer.interval = __step;
+                timer.start();
+            }
+        }
+        root.triggered();
+    }
+
     property Timer __timer: Timer {
         id: timer
 
-        interval: Math.min(root.timeLeft, root.delta)
-        repeat: root.timeLeft > 0
+        repeat: false
 
         onTriggered: {
-            root.tick(interval);
-            root.timeLeft -=interval;
-            if (timeLeft === 0) {
-                Qt.callLater(root.triggered);
-                if (root.repeat) {
-                    root.restart();
-                }
-            }
+            const step = root.__step;
+            if (root.ticking)
+                root.tick(step);
+            root.timeLeft = Math.max(0, root.timeLeft - step);
+            if (root.timeLeft > 0)
+                root.__arm();
+            else
+                root.__finish();
         }
     }
 }
