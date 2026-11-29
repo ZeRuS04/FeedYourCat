@@ -19,10 +19,10 @@ ApplicationWindow {
         }
     }
 
-    width:Qt.platform.os === "android" ?  Screen.desktopAvailableWidth
-                                       : 640
-    height: Qt.platform.os === "android" ? Screen.desktopAvailableHeight
-                                         : 1280
+    readonly property bool isMobile: Qt.platform.os === "android" || Qt.platform.os === "ios"
+
+    width: isMobile ? Screen.desktopAvailableWidth : 640
+    height: isMobile ? Screen.desktopAvailableHeight : 1280
     visibility: Qt.platform.os === "android" ? Window.FullScreen
                                              : Window.Windowed
     title: qsTr("Feed your cat")

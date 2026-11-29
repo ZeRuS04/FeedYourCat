@@ -1,4 +1,4 @@
-QT += quick quickcontrols2 svg core
+QT += quick quickcontrols2 svg core multimedia
 
 CONFIG += c++17
 
@@ -67,6 +67,25 @@ android {
     QMAKE_LFLAGS += -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
 }
 
+ios {
+    QMAKE_TARGET_BUNDLE_PREFIX = com.sinel
+    QMAKE_BUNDLE = feedyourcat
+    QMAKE_INFO_PLIST = $$PWD/ios/Info.plist
+    QMAKE_ASSET_CATALOGS = $$PWD/ios/Assets.xcassets
+    QMAKE_ASSET_CATALOGS_APP_ICON = AppIcon
+    QMAKE_IOS_LAUNCH_SCREEN = $$PWD/ios/LaunchScreen.storyboard
+    QMAKE_APPLE_TARGETED_DEVICE_FAMILY = 1,2
+    VERSION = $$APP_VERSION
+    QMAKE_FULL_VERSION = $$APP_VERSION
+    QMAKE_SHORT_VERSION = $$APP_VERSION
+    privacy.files = $$PWD/ios/PrivacyInfo.xcprivacy
+    QMAKE_BUNDLE_DATA += privacy
+    OBJECTIVE_SOURCES += vibrator_ios.mm
+    LIBS += -framework UIKit
+    # Link and embed the FFmpeg xcframeworks shipped with Qt (needed by the
+    # FFmpeg multimedia backend, which can play the .ogg music)
+    CONFIG += add_ios_ffmpeg_libraries
+}
 
 TRANSLATIONS += QmlLanguage_ru.ts
 HEADERS += \
