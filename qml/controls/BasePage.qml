@@ -22,10 +22,6 @@ Item {
             }
         }
     }
-    function createAnotherOneFood(zone) {
-        var randX = Math.random() * width / __screenZoneCount + width / __screenZoneCount * zone;
-        sausageComponent.createObject(root, {"x": randX, "y": -170, "screenZone": zone, "position": 1})
-    }
 
     onVisibleChanged: {
         if (visible) {
@@ -62,9 +58,20 @@ Item {
         Image {
             id: foodImage
 
-            readonly property int type: Math.random() * 6
+            property int type: Math.random() * 6
             property int screenZone: -1
             property real position: 1
+
+            // Reuse the item for the next piece of food in the same zone
+            // instead of destroying it and creating a new one.
+            function recycle() {
+                type = Math.random() * 6;
+                rotation = Math.random() * 360;
+                x = Math.random() * root.width / root.__screenZoneCount + root.width / root.__screenZoneCount * screenZone;
+                y = -170;
+                position = 1;
+                downAnimatiom.restart();
+            }
 
             z: Math.random() * -6 - 1
 
@@ -107,10 +114,7 @@ Item {
                 duration: (Math.random() * 5000 + 8000) * foodImage.position
                 to: root.height + height
                 easing.type: Easing.Linear
-                onFinished: {
-                    root.createAnotherOneFood(foodImage.screenZone);
-                    foodImage.destroy();
-                }
+                onFinished: foodImage.recycle()
             }
         }
     }
