@@ -55,12 +55,19 @@ Item {
             t++;
             let mediaPlayer = dropCoinSounds[(startPos + index + t) % dropCoinSounds.length];
             if (!mediaPlayer.playing || t > dropCoinSounds.length) {
-                mediaPlayer.stop();
+                if (mediaPlayer.playing)
+                    mediaPlayer.stop();
                 mediaPlayer.volume = Math.min(1,  weight / 0.3) * root.__globalVolume
                 mediaPlayer.play();
                 return;
             }
         }
+    }
+    // stop() only when needed: on Android it can recreate the output stream
+    function __replay(effect) {
+        if (effect.playing)
+            effect.stop();
+        effect.play();
     }
     function updateVolume(volume) {
         Qt.callLater(__updateVolume, volume)
@@ -69,16 +76,13 @@ Item {
         __globalVolume = volume;
     }
     function buttonClickPlay() {
-        buttonSound.stop();
-        buttonSound.play();
+        __replay(buttonSound);
     }
     function feedCatPlay() {
-        feedCatSound.stop();
-        feedCatSound.play();
+        __replay(feedCatSound);
     }
     function feedTigerPlay() {
-        feedTigerSound.stop();
-        feedTigerSound.play();
+        __replay(feedTigerSound);
     }
     function fallPlay(index) {
         var player;
@@ -99,16 +103,13 @@ Item {
         player.play();
     }
     function whooshPlay() {
-        whoosh.stop();
-        whoosh.play();
+        __replay(whoosh);
     }
     function drumhitPlay() {
-        drumhit.stop();
-        drumhit.play();
+        __replay(drumhit);
     }
     function hungryPlay() {
-        hungrySound.stop();
-        hungrySound.play();
+        __replay(hungrySound);
     }
 
     SoundEffect {
@@ -178,13 +179,17 @@ Item {
         id: menuSound
 
         property bool needPlay: Qt.application.state === Qt.ApplicationActive && root.menuSoundPlaying
+        // open the file with FFmpeg only when it is first needed, not at startup
+        property bool used: false
 
         loops: -1
-        source: "qrc:/resources/sounds/purring.ogg"
+        source: used ? "qrc:/resources/sounds/purring.ogg" : ""
         audioOutput: AudioOutput { volume: root.__globalVolume }
         onNeedPlayChanged: {
-            if (needPlay)
+            if (needPlay) {
+                menuSound.used = true;
                 menuSound.play();
+            }
             else if (root.menuSoundPlaying)
                 menuSound.pause();
             else
@@ -197,6 +202,7 @@ Item {
         property real realVolume: root.__globalVolume
         property bool needPlay: Qt.application.state === Qt.ApplicationActive && root.gameMusicPlaying
         property bool isLastPart: false
+        property bool used: false
         property Connections connection: Connections {
             target: Logic
 
@@ -209,12 +215,15 @@ Item {
         }
 
         loops: 1
-        source: !isLastPart ? "qrc:/resources/sounds/main1.ogg"
-                            : "qrc:/resources/sounds/main1loop.ogg"
+        source: !used ? ""
+                      : !isLastPart ? "qrc:/resources/sounds/main1.ogg"
+                                    : "qrc:/resources/sounds/main1loop.ogg"
         audioOutput: AudioOutput { volume: pauseMusic ? gameMusicSound.realVolume / 4 : gameMusicSound.realVolume }
         onNeedPlayChanged: {
-            if (needPlay)
+            if (needPlay) {
+                gameMusicSound.used = true;
                 gameMusicSound.play();
+            }
             else if (root.gameMusicPlaying)
                 gameMusicSound.pause();
             else
