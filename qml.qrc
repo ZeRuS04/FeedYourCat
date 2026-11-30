@@ -138,6 +138,7 @@
         <file>qml/singletons/SoundsManager.qml</file>
         <file>resources/sounds/buttons.wav</file>
         <file>resources/sounds/feedcat.wav</file>
+        <file>resources/sounds/silence.wav</file>
         <file>resources/sounds/feedtiger.wav</file>
         <file>resources/sounds/main1.ogg</file>
         <file>resources/sounds/main1loop.ogg</file>

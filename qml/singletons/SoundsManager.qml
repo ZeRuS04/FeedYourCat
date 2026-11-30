@@ -112,6 +112,21 @@ Item {
         __replay(hungrySound);
     }
 
+    // Qt suspends the audio stream once no effect is playing, and resuming it
+    // on the next play() blocks the UI thread for ~80 ms on Android (a fresh
+    // AAudio stream). A silent looping effect keeps the stream running while
+    // the app is in the foreground, so play() only queues the sample.
+    SoundEffect {
+        id: keepAlive
+
+        readonly property bool needed: Qt.application.state === Qt.ApplicationActive
+                                        && root.__globalVolume > 0
+
+        loops: SoundEffect.Infinite
+        source: "qrc:/resources/sounds/silence.wav"
+        onNeededChanged: needed ? play() : stop()
+        onStatusChanged: if (status === SoundEffect.Ready && needed) play()
+    }
     SoundEffect {
         id: hungrySound
 
