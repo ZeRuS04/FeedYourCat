@@ -105,6 +105,9 @@ Item {
             height: spec.height * root.__cof
             sourceSize.width: width
             sourceSize.height: height
+            // SVGs are rasterized per size; doing it on the UI thread cost a
+            // new cat ~25 ms. The parts start hidden, so they are ready in time.
+            asynchronous: true
             source: catObject["catImagePrefix"].replace("%THEME%", root.catColor/*ThemeManager.currentTheme.catalogName*/) + modelData + ".svg"
 
             Component.onCompleted: {
@@ -220,6 +223,7 @@ Item {
             height: spec.height * root.__cof
             sourceSize.width: width
             sourceSize.height: height
+            asynchronous: true
             source: catObject["cloudImagePrefix"].replace("%THEME%", ThemeManager.currentTheme.catalogName) + modelData + ".svg"
 
             Component.onCompleted: {
@@ -367,6 +371,7 @@ Item {
                     }
                     sourceSize.width: width
                     sourceSize.height: height
+                    asynchronous: true
 
                     Connections {
                         target: root
