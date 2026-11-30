@@ -8,18 +8,52 @@ StackView {
     id: root
 
     property QtObject storedGameArea
+    property QtObject storedPause
+
+    // Creating the game and pause pages takes ~250-500 ms on a phone, so they
+    // are built in the background (incubated between frames) while the player
+    // is on a page a game starts from, and only handed over on start.
+    property var __gameIncubator: null
+    property var __pauseIncubator: null
+    property bool __startingGame: false
+
+    function __prepareGame() {
+        if (!__gameIncubator)
+            __gameIncubator = gameComponent.incubateObject(root, { visible: false, active: false });
+        if (!__pauseIncubator)
+            __pauseIncubator = pauseComponent.incubateObject(root, { visible: false });
+    }
+    function __take(incubator) {
+        if (incubator.status === Component.Loading)
+            incubator.forceCompletion();
+        return incubator.status === Component.Ready ? incubator.object : null;
+    }
 
     function updatePage(page) {
         switch (page) {
         case "game":
+            // pushing the pause page below the game passes through the
+            // "pause" state; don't prepare the next game for that
+            __startingGame = true;
+            __prepareGame();
+            let pausePage = __take(__pauseIncubator) || pauseComponent.createObject(root, { visible: false });
+            let gameArea = __take(__gameIncubator) || gameComponent.createObject(root, { visible: false, active: false });
+            __pauseIncubator = null;
+            __gameIncubator = null;
+
             clear();
-            push(pauseComponent);
-            if (!!storedGameArea) {
+            // pages pushed as items are not destroyed by the StackView
+            if (!!storedPause)
+                storedPause.destroy();
+            if (!!storedGameArea)
                 storedGameArea.destroy();
-            }
-            root.storedGameArea = gameComponent.createObject(root);
-            push(root.storedGameArea);
+            root.storedPause = pausePage;
+            root.storedGameArea = gameArea;
+            push(pausePage);
+            push(gameArea);
             Logic.newGame(false);
+            gameArea.active = true;
+            __startingGame = false;
             break;
         case "testGame":
             clear();
@@ -69,6 +103,12 @@ StackView {
     ]
 
     state: !!currentItem && currentItem.pageName ? currentItem.pageName : ""
+
+    onStateChanged: {
+        if (!__startingGame && (state === "mainMenu" || state === "rules"
+                                || state === "score" || state === "pause"))
+            __prepareGame();
+    }
 
     Keys.onBackPressed: {
         if (root.depth === 1 || root.state === "score") {
