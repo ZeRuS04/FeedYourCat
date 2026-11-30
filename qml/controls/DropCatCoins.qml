@@ -93,8 +93,13 @@ Item {
                 anchors.centerIn: parent
                 width: parent.width * 1.06
                 height: width
-                // the PNGs are 516 px; decode them at the size they are shown at
-                sourceSize: Qt.size(Math.ceil(width), Math.ceil(height))
+                // The PNGs are 516 px; decode them about the size they are shown
+                // at. Rounding to 32 px lets coins of similar size share one
+                // cached decode, and the decode runs off the UI thread (a coin
+                // starts above the screen, so it is ready before it shows).
+                readonly property int decodeSize: Math.ceil(width / 32) * 32
+                sourceSize: Qt.size(decodeSize, decodeSize)
+                asynchronous: true
                 mipmap: true
                 source: "qrc:/resources/images/cats/Catcoins/Catcoin-%1.png".arg(catcoin.catcoinIndex + 1)
             }
