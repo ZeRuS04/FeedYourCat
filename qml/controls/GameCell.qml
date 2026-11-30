@@ -10,6 +10,9 @@ MouseArea {
     id: root
 
     property int cellIndex: -1
+    // the session this cell plays in; GameArea keeps it null while the page is
+    // prepared in advance, so the cell doesn't act on the previous game
+    property QtObject session: Logic.session
     property int backgroundIndex: 0
     property string backgroundColor: Constants.catBackgrounds[backgroundIndex] || ThemeManager.currentTheme["cellBackgroundColor"]
     property real backgroundOpacity: 1
@@ -39,8 +42,8 @@ MouseArea {
     }
     height: width
 
-    state: !Logic.session || Logic.session.area[cellIndex] === 0 ? "nothing"
-                                                                 : Logic.session.area[cellIndex] > 0 ? "cat"
+    state: !root.session || root.session.area[cellIndex] === 0 ? "nothing"
+                                                                 : root.session.area[cellIndex] > 0 ? "cat"
                                                                                                      : "tiger"
     states: [
         State {
@@ -70,10 +73,10 @@ MouseArea {
         waitTimer.stop();
         if (state !== "nothing") {
             catImage.timeIsOver = false;
-            if (!Logic.session.isTestMode) {
-                waitTimer.interval = Math.floor(Math.random() * (Logic.session.maximumCatDelay - Logic.session.minimumCatDelay)) + Logic.session.minimumCatDelay;
+            if (!root.session.isTestMode) {
+                waitTimer.interval = Math.floor(Math.random() * (root.session.maximumCatDelay - root.session.minimumCatDelay)) + root.session.minimumCatDelay;
                 if (state === "tiger") {
-                    waitTimer.interval *= Logic.session.tigerTimeFactor;
+                    waitTimer.interval *= root.session.tigerTimeFactor;
                 }
                 // the countdown starts once the cat is fully shown (onShowAnimationFinished)
             }
@@ -84,7 +87,7 @@ MouseArea {
             return;
         }
 
-        if (!Logic.session.isTestMode) {
+        if (!root.session.isTestMode) {
             if (state == "nothing" || catImage.timeIsOver || catImage.hiding) {
                 return;
             }
@@ -92,9 +95,9 @@ MouseArea {
         } else {
             if (state !== "nothing") {
                 catImage.hide(isFed);
-            } else if (Logic.session.isTestMode) {
-                Logic.session.area[root.cellIndex] = root.cellIndex - 2;
-                Logic.session.areaChanged();
+            } else if (root.session.isTestMode) {
+                root.session.area[root.cellIndex] = root.cellIndex - 2;
+                root.session.areaChanged();
             }
         }
     }
@@ -108,7 +111,7 @@ MouseArea {
         }
     }
     Connections {
-        target: Logic.session
+        target: root.session
 
         function onPause() {
             if (waitTimer.running) {
@@ -170,15 +173,15 @@ MouseArea {
             id: catImage
 
             anchors.fill: parent
-            catObject: root.state === "cat" ? Constants.catsCatalog[Logic.session.area[cellIndex] - 1]
-                                            : root.state === "tiger" ? Constants.tigersCatalog[Math.abs(Logic.session.area[cellIndex]) - 1]
+            catObject: root.state === "cat" ? Constants.catsCatalog[root.session.area[cellIndex] - 1]
+                                            : root.state === "tiger" ? Constants.tigersCatalog[Math.abs(root.session.area[cellIndex]) - 1]
                                                                      : null
             onHideAnimationFinished: {
                 if (root.state !== "nothing")
-                    Logic.session.hideCat(root.cellIndex, root.isFed);
+                    root.session.hideCat(root.cellIndex, root.isFed);
             }
             onShowAnimationFinished: {
-                if (!Logic.session.isTestMode && root.state !== "nothing"
+                if (!root.session.isTestMode && root.state !== "nothing"
                         && !root.isFed && !catImage.hiding) {
                     waitTimer.restart();
                     if (Logic.sessionPaused)

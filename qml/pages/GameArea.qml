@@ -7,6 +7,10 @@ import Singletons 1.0
 Controls.BasePage {
     id: root
 
+    // false while the page is prepared in advance (see PageSelector); the
+    // cells join Logic.session only once the game actually starts
+    property bool active: true
+
     pageName: "game"
     foodCount: 0
 
@@ -189,6 +193,7 @@ Controls.BasePage {
 
                     delegate: Controls.GameCell {
                         cellIndex: model.index
+                        session: root.active ? Logic.session : null
                         width: (gridItem.width - (gridItem.width / 6)) / 3
                     }
                 }
