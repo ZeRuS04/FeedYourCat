@@ -65,6 +65,10 @@ Item {
     }
     // stop() only when needed: on Android it can recreate the output stream
     function __replay(effect) {
+        // at zero volume don't play at all: a silent play() still costs a
+        // stream restart (the keep-alive below is off then)
+        if (root.__globalVolume === 0)
+            return;
         if (effect.playing)
             effect.stop();
         effect.play();
@@ -100,7 +104,8 @@ Item {
             player = fallSound3;
         }
 
-        player.play();
+        if (root.__globalVolume > 0)
+            player.play();
     }
     function whooshPlay() {
         __replay(whoosh);
