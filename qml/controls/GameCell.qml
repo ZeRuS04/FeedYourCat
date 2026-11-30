@@ -269,6 +269,7 @@ MouseArea {
                 anchors.margins: 10
                 sourceSize.width: width
                 sourceSize.height: height
+                asynchronous: true
                 source: "../../resources/icons/%1.svg".arg(clickReactionImage.state === "cat" ? "paw"
                                                                                               : "jaws")
             }
