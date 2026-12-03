@@ -23,5 +23,5 @@ ToolButton {
                                           ThemeManager.currentThemeIndex ? 1.5 : 0.5)
     }
     background: null
-    onClicked: Vibrator.tap();
+    onPressed: Vibrator.tap();
 }

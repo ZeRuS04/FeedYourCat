@@ -115,8 +115,7 @@ QQC2.Button {
             }
         }
     }
-    onClicked: {
-        Vibrator.tap();
-        SoundManager.buttonClickPlay();
-    }
+    // haptics on touch-down feel immediate; the click sound stays on release
+    onPressed: Vibrator.tap();
+    onClicked: SoundManager.buttonClickPlay();
 }
