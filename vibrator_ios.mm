@@ -2,7 +2,23 @@
 
 #import <UIKit/UIKit.h>
 
+// The view of the app's key window. Feedback generators are tied to a view
+// (iOS 17.5+); iOS silently drops feedback from generators that have none.
+static UIView *fycHostView()
+{
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if (![scene isKindOfClass:UIWindowScene.class])
+            continue;
+        for (UIWindow *window in ((UIWindowScene *)scene).windows) {
+            if (window.isKeyWindow)
+                return window.rootViewController.view ?: window;
+        }
+    }
+    return nil;
+}
+
 @interface FYCHapticGenerators : NSObject
+@property (nonatomic, strong) UIView *view;
 @property (nonatomic, strong) UIImpactFeedbackGenerator *light;
 @property (nonatomic, strong) UIImpactFeedbackGenerator *medium;
 @property (nonatomic, strong) UIImpactFeedbackGenerator *heavy;
@@ -10,20 +26,10 @@
 @end
 
 @implementation FYCHapticGenerators
-- (instancetype)init
-{
-    if ((self = [super init])) {
-        _light = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
-        _medium = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium];
-        _heavy = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleHeavy];
-        _notification = [[UINotificationFeedbackGenerator alloc] init];
-        [self prepareAll];
-    }
-    return self;
-}
 #if !__has_feature(objc_arc)
 - (void)dealloc
 {
+    [_view release];
     [_light release];
     [_medium release];
     [_heavy release];
@@ -31,9 +37,29 @@
     [super dealloc];
 }
 #endif
+// Creates the generators for the current window view. The window does not
+// exist yet when Vibrator is constructed, so this runs on the first feedback
+// (and again if the view is ever replaced).
+- (BOOL)ensureGenerators
+{
+    UIView *view = fycHostView();
+    if (!view)
+        return NO;
+    if (view == _view)
+        return YES;
+    self.view = view;
+    self.light = [UIImpactFeedbackGenerator feedbackGeneratorWithStyle:UIImpactFeedbackStyleLight
+                                                               forView:view];
+    self.medium = [UIImpactFeedbackGenerator feedbackGeneratorWithStyle:UIImpactFeedbackStyleMedium
+                                                                forView:view];
+    self.heavy = [UIImpactFeedbackGenerator feedbackGeneratorWithStyle:UIImpactFeedbackStyleHeavy
+                                                               forView:view];
+    self.notification = [UINotificationFeedbackGenerator feedbackGeneratorForView:view];
+    return YES;
+}
 - (void)prepareAll
 {
-    // keeps the Taptic Engine ready, so the feedback is not delayed
+    // keeps the Taptic Engine ready, so the next feedback is not delayed
     [_light prepare];
     [_medium prepare];
     [_heavy prepare];
@@ -63,21 +89,24 @@ void Vibrator::haptic(Feedback feedback)
     if (!m_enabled || !m_generators)
         return;
     FYCHapticGenerators *g = (__bridge FYCHapticGenerators *)m_generators;
+    if (![g ensureGenerators])
+        return;
+    const CGPoint center = CGPointMake(CGRectGetMidX(g.view.bounds), CGRectGetMidY(g.view.bounds));
     switch (feedback) {
     case Tap:
-        [g.light impactOccurred];
+        [g.light impactOccurredAtLocation:center];
         break;
     case Feed:
-        [g.medium impactOccurred];
+        [g.medium impactOccurredAtLocation:center];
         break;
     case Tiger:
-        [g.heavy impactOccurred];
+        [g.heavy impactOccurredAtLocation:center];
         break;
     case Penalty:
-        [g.notification notificationOccurred:UINotificationFeedbackTypeWarning];
+        [g.notification notificationOccurred:UINotificationFeedbackTypeWarning atLocation:center];
         break;
     case GameOver:
-        [g.notification notificationOccurred:UINotificationFeedbackTypeError];
+        [g.notification notificationOccurred:UINotificationFeedbackTypeError atLocation:center];
         break;
     }
     [g prepareAll];
