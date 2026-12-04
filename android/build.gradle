@@ -39,7 +39,9 @@ android {
      *******************************************************/
 
     namespace = 'com.sinel.feedyourcat'
-    compileSdkVersion androidCompileSdkVersion
+    // targetSdk is 36 and androidx.core 1.17 requires compiling against 36,
+    // whatever platform the IDE / androiddeployqt was configured with
+    compileSdk = 36
     buildToolsVersion androidBuildToolsVersion
     ndkVersion = androidNdkVersion
 
