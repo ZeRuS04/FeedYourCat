@@ -16,6 +16,7 @@ DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs depr
 SOURCES += \
         main.cpp \
         qmltranslator.cpp \
+        sfxpool.cpp \
         vibrator.cpp
 
 lupdate_only {
@@ -95,4 +96,5 @@ ios {
 TRANSLATIONS += QmlLanguage_ru.ts
 HEADERS += \
     qmltranslator.h \
+    sfxpool.h \
     vibrator.h

@@ -6,6 +6,7 @@
 #include <QTimer>
 #include "vibrator.h"
 #include "qmltranslator.h"
+#include "sfxpool.h"
 
 int main(int argc, char *argv[])
 {
@@ -17,6 +18,7 @@ int main(int argc, char *argv[])
 
     QGuiApplication app(argc, argv);
     Vibrator vibrator;
+    SfxPool sfxPool;
     app.setOrganizationName("Eugene Sinel");
     app.setOrganizationDomain("eugene.sinel.com");
     app.setApplicationName("Feed Your Cat");
@@ -31,6 +33,7 @@ int main(int argc, char *argv[])
     QmlTranslator qmlTranslator(&engine);
     engine.rootContext()->setContextProperty("Translator", &qmlTranslator);
     engine.rootContext()->setContextProperty("Vibrator", &vibrator);
+    engine.rootContext()->setContextProperty("Sfx", &sfxPool);
     const QUrl url(QStringLiteral("qrc:/qml/main.qml"));
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreated,
                      &app, [url](QObject *obj, const QUrl &objUrl) {

@@ -11,35 +11,46 @@ Item {
     property bool gameMusicPlaying: false
     property bool pauseMusic: false
     property int index: -1
-    property list<SoundEffect> dropCoinSounds: [
-        SoundEffect {
-            muted: Qt.application.state === Qt.ApplicationInactive
-            source: "qrc:/resources/sounds/dropcoin5.wav"
-        },
-        SoundEffect {
-            muted: Qt.application.state === Qt.ApplicationInactive
-            source: "qrc:/resources/sounds/dropcoin2.wav"
-        },
-        SoundEffect {
-            muted: Qt.application.state === Qt.ApplicationInactive
-            source: "qrc:/resources/sounds/dropcoin5.wav"
-        },
-        SoundEffect {
-            muted: Qt.application.state === Qt.ApplicationInactive
-            source: "qrc:/resources/sounds/dropcoin3.wav"
-        },
-        SoundEffect {
-            muted: Qt.application.state === Qt.ApplicationInactive
-            source: "qrc:/resources/sounds/dropcoin4.wav"
-        },
-        SoundEffect {
-            muted: Qt.application.state === Qt.ApplicationInactive
-            source: "qrc:/resources/sounds/dropcoin5.wav"
-        },
-        SoundEffect {
-            muted: Qt.application.state === Qt.ApplicationInactive
-            source: "qrc:/resources/sounds/dropcoin1.wav"
+    // A short sound effect. On Android it plays through SoundPool (see
+    // sfxpool.h: SoundEffect.play() stalls the UI thread there); elsewhere
+    // it is a plain SoundEffect.
+    component Effect: SoundEffect {
+        property url file
+        readonly property int poolId: Sfx.available ? Sfx.load(file) : -1
+
+        volume: root.__globalVolume
+        muted: Qt.application.state === Qt.ApplicationInactive
+        source: Sfx.available ? "" : file
+
+        // restart: stop a still playing SoundEffect first (stop() only when
+        // needed: on Android it can recreate the output stream)
+        function fire(restart, gain) {
+            // at zero volume don't play at all: a silent play() still costs a
+            // stream restart (the keep-alive below is off then)
+            if (root.__globalVolume === 0)
+                return;
+            const v = (gain === undefined ? 1 : gain) * root.__globalVolume;
+            if (Sfx.available) {
+                if (Qt.application.state === Qt.ApplicationActive)
+                    Sfx.play(poolId, v);
+                return;
+            }
+            if (gain !== undefined)
+                volume = v;
+            if (restart && playing)
+                stop();
+            play();
         }
+    }
+
+    property list<Effect> dropCoinSounds: [
+        Effect { file: "qrc:/resources/sounds/dropcoin5.wav" },
+        Effect { file: "qrc:/resources/sounds/dropcoin2.wav" },
+        Effect { file: "qrc:/resources/sounds/dropcoin5.wav" },
+        Effect { file: "qrc:/resources/sounds/dropcoin3.wav" },
+        Effect { file: "qrc:/resources/sounds/dropcoin4.wav" },
+        Effect { file: "qrc:/resources/sounds/dropcoin5.wav" },
+        Effect { file: "qrc:/resources/sounds/dropcoin1.wav" }
     ]
     property real __globalVolume: 1
 
@@ -53,25 +64,13 @@ Item {
         let startPos = Math.floor(Math.random() * dropCoinSounds.length)
         while(t < dropCoinSounds.length) {
             t++;
-            let mediaPlayer = dropCoinSounds[(startPos + index + t) % dropCoinSounds.length];
-            if (!mediaPlayer.playing || t > dropCoinSounds.length) {
-                if (mediaPlayer.playing)
-                    mediaPlayer.stop();
-                mediaPlayer.volume = Math.min(1,  weight / 0.3) * root.__globalVolume
-                mediaPlayer.play();
+            let effect = dropCoinSounds[(startPos + index + t) % dropCoinSounds.length];
+            // SoundPool mixes overlapping sounds itself
+            if (Sfx.available || !effect.playing || t > dropCoinSounds.length) {
+                effect.fire(true, Math.min(1, weight / 0.3));
                 return;
             }
         }
-    }
-    // stop() only when needed: on Android it can recreate the output stream
-    function __replay(effect) {
-        // at zero volume don't play at all: a silent play() still costs a
-        // stream restart (the keep-alive below is off then)
-        if (root.__globalVolume === 0)
-            return;
-        if (effect.playing)
-            effect.stop();
-        effect.play();
     }
     function updateVolume(volume) {
         Qt.callLater(__updateVolume, volume)
@@ -80,13 +79,13 @@ Item {
         __globalVolume = volume;
     }
     function buttonClickPlay() {
-        __replay(buttonSound);
+        buttonSound.fire(true);
     }
     function feedCatPlay() {
-        __replay(feedCatSound);
+        feedCatSound.fire(true);
     }
     function feedTigerPlay() {
-        __replay(feedTigerSound);
+        feedTigerSound.fire(true);
     }
     function fallPlay(index) {
         var player;
@@ -103,98 +102,44 @@ Item {
         default:
             player = fallSound3;
         }
-
-        if (root.__globalVolume > 0)
-            player.play();
+        player.fire(false);
     }
     function whooshPlay() {
-        __replay(whoosh);
+        whoosh.fire(true);
     }
     function drumhitPlay() {
-        __replay(drumhit);
+        drumhit.fire(true);
     }
     function hungryPlay() {
-        __replay(hungrySound);
+        hungrySound.fire(true);
     }
 
     // Qt suspends the audio stream once no effect is playing, and resuming it
     // on the next play() blocks the UI thread for ~80 ms on Android (a fresh
     // AAudio stream). A silent looping effect keeps the stream running while
     // the app is in the foreground, so play() only queues the sample.
+    // Not needed when the effects go through SoundPool.
     SoundEffect {
         id: keepAlive
 
-        readonly property bool needed: Qt.application.state === Qt.ApplicationActive
+        readonly property bool needed: !Sfx.available
+                                        && Qt.application.state === Qt.ApplicationActive
                                         && root.__globalVolume > 0
 
         loops: SoundEffect.Infinite
-        source: "qrc:/resources/sounds/silence.wav"
+        source: Sfx.available ? "" : "qrc:/resources/sounds/silence.wav"
         onNeededChanged: needed ? play() : stop()
         onStatusChanged: if (status === SoundEffect.Ready && needed) play()
     }
-    SoundEffect {
-        id: hungrySound
-
-        volume: root.__globalVolume
-        muted: Qt.application.state === Qt.ApplicationInactive
-        source: "qrc:/resources/sounds/hungry.wav"
-    }
-    SoundEffect {
-        id: fallSound1
-
-        volume: root.__globalVolume
-        muted: Qt.application.state === Qt.ApplicationInactive
-        source: "qrc:/resources/sounds/fallonwood4.wav"
-    }
-    SoundEffect {
-        id: fallSound2
-
-        volume: root.__globalVolume
-        muted: Qt.application.state === Qt.ApplicationInactive
-        source: "qrc:/resources/sounds/fallonwood5.wav"
-    }
-    SoundEffect {
-        id: fallSound3
-
-        volume: root.__globalVolume
-        muted: Qt.application.state === Qt.ApplicationInactive
-        source: "qrc:/resources/sounds/fallonwood3.wav"
-    }
-    SoundEffect {
-        id: drumhit
-
-        volume: root.__globalVolume
-        muted: Qt.application.state === Qt.ApplicationInactive
-        source: "qrc:/resources/sounds/drumhit.wav"
-    }
-    SoundEffect {
-        id: whoosh
-
-        volume: root.__globalVolume
-        muted: Qt.application.state === Qt.ApplicationInactive
-        source: "qrc:/resources/sounds/whoosh.wav"
-    }
-    SoundEffect {
-        id: buttonSound
-
-        volume: root.__globalVolume
-        muted: Qt.application.state === Qt.ApplicationInactive
-        source: "qrc:/resources/sounds/buttons.wav"
-    }
-    SoundEffect {
-        id: feedCatSound
-
-        volume: root.__globalVolume
-        muted: Qt.application.state === Qt.ApplicationInactive
-        source: "qrc:/resources/sounds/feedcat.wav"
-    }
-    SoundEffect {
-        id: feedTigerSound
-
-        volume: root.__globalVolume
-        muted: Qt.application.state === Qt.ApplicationInactive
-        source: "qrc:/resources/sounds/feedtiger.wav"
-    }
+    Effect { id: hungrySound; file: "qrc:/resources/sounds/hungry.wav" }
+    Effect { id: fallSound1; file: "qrc:/resources/sounds/fallonwood4.wav" }
+    Effect { id: fallSound2; file: "qrc:/resources/sounds/fallonwood5.wav" }
+    Effect { id: fallSound3; file: "qrc:/resources/sounds/fallonwood3.wav" }
+    Effect { id: drumhit; file: "qrc:/resources/sounds/drumhit.wav" }
+    Effect { id: whoosh; file: "qrc:/resources/sounds/whoosh.wav" }
+    Effect { id: buttonSound; file: "qrc:/resources/sounds/buttons.wav" }
+    Effect { id: feedCatSound; file: "qrc:/resources/sounds/feedcat.wav" }
+    Effect { id: feedTigerSound; file: "qrc:/resources/sounds/feedtiger.wav" }
     MediaPlayer {
         id: menuSound
 
