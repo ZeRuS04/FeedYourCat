@@ -60,8 +60,11 @@ APP_BUILD = 1000
 android {
     ANDROID_PACKAGE_SOURCE_DIR = $$PWD/android
     # Play version code keeps the old per-ABI scheme <family><bits><build>:
-    # 1 = arm, 2 = x86; 32/64 bits. The build is arm64-v8a only -> 164<build>
-    ANDROID_VERSION_CODE = 164$$APP_BUILD
+    # 1 = arm, 2 = x86; 32/64 bits. One bundle per ABI, e.g. arm64-v8a -> 164<build>
+    equals(QT_ARCH, armeabi-v7a): ANDROID_VERSION_CODE = 132$$APP_BUILD
+    else: equals(QT_ARCH, x86): ANDROID_VERSION_CODE = 232$$APP_BUILD
+    else: equals(QT_ARCH, x86_64): ANDROID_VERSION_CODE = 264$$APP_BUILD
+    else: ANDROID_VERSION_CODE = 164$$APP_BUILD
     ANDROID_VERSION_NAME = $$APP_VERSION
     # Google Play: new apps and updates must target API 36 (from 2026-08-31)
     ANDROID_TARGET_SDK_VERSION = 36
