@@ -8,7 +8,7 @@ import Singletons 1.0
 Controls.BasePage {
     id: root
 
-    readonly property bool isRecord: Logic.topFedCat < fedCat
+    readonly property bool isRecord: Logic.lastGameIsRecord
     property int score: !!Logic.session ? Logic.session.score : 0
     property int fedCat: !!Logic.session ? Logic.session.fedCat : 0
 
@@ -354,7 +354,7 @@ Controls.BasePage {
                 }
                 PropertyChanges {
                     target: recordLoader
-                    active: Logic.topFedCat < fedCat
+                    active: root.isRecord
                 }
                 PropertyChanges {
                     target: coinsLoader
@@ -374,7 +374,7 @@ Controls.BasePage {
                 }
                 PropertyChanges {
                     target: recordLoader
-                    active: Logic.topFedCat < fedCat
+                    active: root.isRecord
                 }
                 PropertyChanges {
                     target: coinsLoader

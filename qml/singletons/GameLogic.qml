@@ -22,6 +22,10 @@ Item {
     property alias topFedCat: setting.topFedCat
     property alias totalFedCat: setting.totalFedCat
     property alias totalGameTime: setting.totalGameTime
+    property alias gamesPlayed: setting.gamesPlayed
+    // whether the game that just ended beat the stored fed-cat record; the
+    // record itself is already updated when the score page opens
+    property bool lastGameIsRecord: false
     property alias soundVolume: setting.soundVolume
     property alias vibrationEnabled: setting.vibrationEnabled
     property alias lang: setting.lang
@@ -69,15 +73,23 @@ Item {
             console.warn("Error resume: session is not open yet");
     }
 
-    onLastScoreChanged: if (lastScore > topScore) topScore = lastScore
-    onLastTimeChanged: {
-        if (lastTime > topSessionTime) topSessionTime = lastTime;
-        totalGameTime += lastTime;
-    }
-    onLastFedCatChanged: {
+    // Both ways a game ends (time out, feeding a tiger with no time left) go
+    // through here, so the records and totals count every game, also two
+    // games in a row with the same result
+    function finishGame(s) {
+        lastGameIsRecord = s.fedCat > topFedCat;
+        lastScore = s.score;
+        lastFedCat = s.fedCat;
+        lastTime = s.totalSessionTime;
+        if (lastScore > topScore) topScore = lastScore;
         if (lastFedCat > topFedCat) topFedCat = lastFedCat;
-        totalFedCat += topFedCat;
+        if (lastTime > topSessionTime) topSessionTime = lastTime;
+        totalFedCat += lastFedCat;
+        totalGameTime += lastTime;
+        gamesPlayed++;
+        gameOver(lastTime, lastScore);
     }
+
     onGameOver: sessionStarted = false
 
     Settings {
@@ -88,6 +100,7 @@ Item {
         property int topFedCat: 0
         property int totalFedCat: 0
         property int totalGameTime: 0
+        property int gamesPlayed: 0
         property real soundVolume: 1
         property bool vibrationEnabled: true
         property string lang: "en"
@@ -197,10 +210,7 @@ Item {
                 if (area[index] < 0 && isFed) {
                     if (timeLeft <= Math.abs(rewardForTiger) && !isTestMode) {
                         root.pause();
-                        root.lastScore = sessionObj.score;
-                        root.lastFedCat = sessionObj.fedCat;
-                        root.lastTime = sessionObj.totalSessionTime;
-                        root.gameOver(sessionObj.totalSessionTime, sessionObj.fedCat);
+                        root.finishGame(sessionObj);
                         multiplier = 1;
                         Vibrator.gameOver();
                     } else {
@@ -269,9 +279,7 @@ Item {
                 onTriggered: {
                     if (!isTestMode) {
                         root.pause();
-                        root.lastScore = sessionObj.score;
-                        root.lastTime = sessionObj.totalSessionTime;
-                        root.gameOver(sessionObj.totalSessionTime, sessionObj.score)
+                        root.finishGame(sessionObj);
                     }
                 }
             }
