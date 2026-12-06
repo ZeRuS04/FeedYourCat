@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 
 import Singletons 1.0
 
@@ -10,13 +11,22 @@ Item {
     property int foodCount: 24
     property int __screenZoneCount: 8
 
+    // The page lies in the window's content item, which since Qt 6.9 leaves
+    // out the safe areas (status bar / notch, home indicator) and the header.
+    // The background and the falling food cover the whole window instead.
+    readonly property Item __windowContent: ApplicationWindow.window ? ApplicationWindow.window.contentItem : null
+    readonly property real __topOverflow: __windowContent ? __windowContent.y : 0
+    readonly property real __bottomOverflow: __windowContent ? ApplicationWindow.window.height - __windowContent.y - __windowContent.height
+                                                             : 0
+    readonly property real __fallHeight: height + __topOverflow + __bottomOverflow
+
     signal destroyFood()
 
     function intitFoodAnimation () {
         for (var i = 0; i < __screenZoneCount; ++i) {
             for (var j = 0; j < foodCount / __screenZoneCount; ++j) {
                 var randYCof = Math.random();
-                var randY = randYCof * height,
+                var randY = randYCof * __fallHeight - __topOverflow,
                     randX = Math.random() * width / __screenZoneCount + width / __screenZoneCount * i;
                 sausageComponent.createObject(root, {"x": randX, "y": randY, "screenZone": i, "position": 1 - randYCof })
             }
@@ -37,12 +47,12 @@ Item {
     Rectangle {
         anchors {
             fill: parent
-            bottomMargin: -140
+            topMargin: -root.__topOverflow
+            bottomMargin: -root.__bottomOverflow
         }
-        anchors.topMargin: -root.height / 8
         gradient: Gradient {
             GradientStop { position: 0.0; color: ThemeManager.currentTheme["backgroundGradColor1"] }
-            GradientStop { position: root.height / height; color: ThemeManager.currentTheme["backgroundGradColor2"] }
+            GradientStop { position: 1.0; color: ThemeManager.currentTheme["backgroundGradColor2"] }
         }
         z: -100
     }
@@ -68,7 +78,7 @@ Item {
                 type = Math.random() * 6;
                 rotation = Math.random() * 360;
                 x = Math.random() * root.width / root.__screenZoneCount + root.width / root.__screenZoneCount * screenZone;
-                y = -170;
+                y = -root.__topOverflow - 170;
                 position = 1;
                 downAnimatiom.restart();
             }
@@ -112,7 +122,7 @@ Item {
 
                 target: foodImage
                 duration: (Math.random() * 5000 + 8000) * foodImage.position
-                to: root.height + height
+                to: root.height + root.__bottomOverflow + height
                 easing.type: Easing.Linear
                 onFinished: foodImage.recycle()
             }
@@ -121,12 +131,13 @@ Item {
     Rectangle {
         anchors {
             fill: parent
-            bottomMargin: -140
+            topMargin: -root.__topOverflow
+            bottomMargin: -root.__bottomOverflow
         }
         opacity: 0.5
         gradient: Gradient {
             GradientStop { position: 0.0; color: ThemeManager.currentTheme["backgroundGradColor1"] }
-            GradientStop { position: root.height / height; color: ThemeManager.currentTheme["backgroundGradColor2"] }
+            GradientStop { position: 1.0; color: ThemeManager.currentTheme["backgroundGradColor2"] }
         }
     }
 }
