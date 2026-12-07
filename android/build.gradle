@@ -21,6 +21,8 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
     //noinspection GradleDependency
     implementation 'androidx.core:core:1.17.0'
+    // leaderboards and achievements, see GameServices.java
+    implementation 'com.google.android.gms:play-services-games-v2:22.1.0'
 }
 
 android {

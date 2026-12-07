@@ -48,8 +48,16 @@ Item {
     property real speedIncreaseCof: 1.05
     property int foodCount: 0
     property int maxTigersInRow: 4
+    // the timer bar blinks below this share of the start time (12 s), see
+    // ScoreParameter.qml
+    property real lowTimeShare: 0.4
+    // below this the player is "almost out of time" for the close_call achievement
+    property int closeCallMs: 1000
 
     signal gameOver(int time, int score);
+    // a real (not test mode) game has finished and the statistics are updated;
+    // Achievements counts it for the player and submits scores and progress
+    signal gameFinished(QtObject session);
 
     function newGame(isTestMode) {
         if (!!session)
@@ -87,6 +95,8 @@ Item {
         totalFedCat += lastFedCat;
         totalGameTime += lastTime;
         gamesPlayed++;
+        if (!s.isTestMode)
+            gameFinished(s);
         gameOver(lastTime, lastScore);
     }
 
@@ -140,6 +150,34 @@ Item {
             property int maximumCatDelay: root.maximumCatDelay
             property real tigerTimeFactor: root.tigerTimeFactor
             property int __tigersInRow: 0
+
+            // fed cats in a row without a skipped one; a fed tiger resets it
+            // and does not count, a skipped tiger does not affect it
+            property int streak: 0
+            property int maxStreak: 0
+            property int tigersFed: 0
+            // timeLeft dropped below closeCallMs and then got back to the
+            // non-blinking zone
+            property bool __almostOut: false
+            property bool closeCall: false
+            // game time spent in a row with the timer blinking; pauses do not count
+            readonly property int lowTimeLimit: root.time * 1000 * root.lowTimeShare
+            property int lowTime: 0
+            property int maxLowTime: 0
+
+            function trackTime(left, elapsed) {
+                if (left < root.closeCallMs)
+                    __almostOut = true;
+                if (left < lowTimeLimit) {
+                    lowTime += elapsed;
+                    if (lowTime > maxLowTime)
+                        maxLowTime = lowTime;
+                } else {
+                    lowTime = 0;
+                    if (__almostOut)
+                        closeCall = true;
+                }
+            }
 
             function initArea() {
                 for (var i = 0, c = Constants.tigersCatalog.length * -1; i < cellCount; i++, c++) {
@@ -208,6 +246,8 @@ Item {
 
             function hideCat(index, isFed) {
                 if (area[index] < 0 && isFed) {
+                    tigersFed++;
+                    streak = 0;
                     if (timeLeft <= Math.abs(rewardForTiger) && !isTestMode) {
                         root.pause();
                         root.finishGame(sessionObj);
@@ -223,6 +263,9 @@ Item {
                 }
 
                 if (area[index] > 0) {
+                    streak = isFed ? streak + 1 : 0;
+                    if (streak > maxStreak)
+                        maxStreak = streak;
                     fedCat += isFed ? 1 : 0;
                     score += isFed ? multiplier : 0;
                     multiplier = isFed ? Math.min(8, multiplier + 1) : multiplier;
@@ -275,7 +318,11 @@ Item {
                 interval: sessionObj.time
                 // timeLeft drives the time bar and tick() the total session time
                 ticking: true
-                onTick: function (time) { sessionObj.totalSessionTime += time; }
+                onTick: function (time) {
+                    sessionObj.totalSessionTime += time;
+                    // tick() comes before timeLeft goes down by the step
+                    sessionObj.trackTime(timeLeft - time, time);
+                }
                 onTriggered: {
                     if (!isTestMode) {
                         root.pause();

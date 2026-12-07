@@ -5,9 +5,11 @@
         <file>qml/pages/GameArea.qml</file>
         <file>qml/pages/Settings.qml</file>
         <file>qml/controls/MenuButton.qml</file>
+        <file>qml/controls/GameServicesButtons.qml</file>
         <file>qml/controls/Toolbar.qml</file>
         <file>qml/singletons/Common.qml</file>
         <file>qml/singletons/GameLogic.qml</file>
+        <file>qml/singletons/Achievements.qml</file>
         <file>qml/singletons/ThemeManager.qml</file>
         <file>qml/themes/LightTheme.qml</file>
         <file>qml/themes/DarkTheme.qml</file>
@@ -116,6 +118,8 @@
         <file>resources/icons/flash.svg</file>
         <file>resources/icons/like.svg</file>
         <file>resources/icons/settings.svg</file>
+        <file>resources/icons/trophy.svg</file>
+        <file>resources/icons/medal.svg</file>
         <file>resources/icons/While_loading.svg</file>
         <file>qml/controls/VolumeSlider.qml</file>
         <file>qml/controls/CheckBox.qml</file>

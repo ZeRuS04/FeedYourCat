@@ -26,6 +26,9 @@
             <meta-data android:name="android.app.splash_screen_sticky" android:value="true"/>
         </activity>
 
+        <!-- Play Games Services v2, see res/values/game_services.xml -->
+        <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/gs_app_id"/>
+
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.qtprovider" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/qtprovider_paths"/>
         </provider>

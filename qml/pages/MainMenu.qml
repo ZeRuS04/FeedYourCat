@@ -98,6 +98,7 @@ Controls.BasePage {
 
                     onClicked: root.settings()
                 }
+                Controls.GameServicesButtons {}
             }
         }
     }

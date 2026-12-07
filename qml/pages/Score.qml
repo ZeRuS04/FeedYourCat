@@ -299,6 +299,11 @@ Controls.BasePage {
                     text: qsTr("SETTINGS")
                     onClicked: root.settings()
                 }
+                // the records button opens the per-game leaderboard, where the
+                // game that just ended is compared
+                Controls.GameServicesButtons {
+                    leaderboard: "fed_cats_game"
+                }
             }
         }
     }

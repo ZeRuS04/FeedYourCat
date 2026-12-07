@@ -238,129 +238,197 @@ Controls.BasePage {
         }
         height: root.height
 
-        Column {
-            id: mainColumn
-
+        // scrolls only when the settings do not fit above the footer (small
+        // screens, or with the Play Games row)
+        Flickable {
             anchors {
                 top: parent.top
-                topMargin: 30
+                bottom: footer.top
+                left: parent.left
+                right: parent.right
             }
-            width: parent.width
+            clip: true
+            contentHeight: mainColumn.height + mainColumn.anchors.topMargin
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentHeight > height
 
             Column {
-                id: languageColumn
+                id: mainColumn
 
+                anchors {
+                    top: parent.top
+                    topMargin: 30
+                }
                 width: parent.width
-                spacing: 12
 
-                Controls.Switch {
-                    id: langSwitch
+                Column {
+                    id: languageColumn
 
-                    height: 80
                     width: parent.width
-                    text: qsTr("Language")
-                    checked: Logic.lang === "ru"
-                    uncheckedIcon: "qrc:/resources/icons/ru.svg"
-                    checkedIcon: "qrc:/resources/icons/eng.svg"
-                    onClicked: {
-                        if (checked) {
-                            Logic.lang = "ru";
-                        } else {
-                            Logic.lang = "en";
-                        }
-                        SoundManager.feedCatPlay();
-                    }
-                }
-                Controls.Switch {
-                    id: systemThemeSwitch
+                    spacing: 12
 
-                    height: 80
-                    width: parent.width
-                    text: qsTr("System theme")
-                    checked: ThemeManager.followsSystem
-                    uncheckedIcon: "qrc:/resources/icons/on.svg"
-                    checkedIcon: "qrc:/resources/icons/off.svg"
-                    onClicked: {
-                        // turning it off keeps the theme that is shown right now
-                        ThemeManager.themeMode = checked ? 0
-                                                         : ThemeManager.currentThemeIndex + 1;
-                        // clicking replaced the binding with a fixed value
-                        checked = Qt.binding(function() { return ThemeManager.followsSystem; });
-                        SoundManager.feedCatPlay();
-                    }
-                }
-                Controls.Switch {
-                    id: themeSwitch
+                    Controls.Switch {
+                        id: langSwitch
 
-                    height: 80
-                    width: parent.width
-                    text: qsTr("Theme")
-                    // shows the theme in use; choosing one stops following the system
-                    checked: ThemeManager.currentThemeIndex === 0
-                    uncheckedIcon: "qrc:/resources/icons/sun.svg"
-                    checkedIcon: "qrc:/resources/icons/moon.svg"
-                    onClicked: {
-                        ThemeManager.themeMode = checked ? 1 : 2;
-                        checked = Qt.binding(function() { return ThemeManager.currentThemeIndex === 0; });
-                        SoundManager.feedCatPlay();
-                    }
-                }
-                Controls.Switch {
-                    id: vibrationSwitch
-
-                    height: 80
-                    width: parent.width
-                    text: qsTr("Vibration")
-                    checked: Logic.vibrationEnabled
-                    uncheckedIcon: "qrc:/resources/icons/on.svg"
-                    checkedIcon: "qrc:/resources/icons/off.svg"
-                    onCheckedChanged: {
-                        Logic.vibrationEnabled = checked;
-                        Vibrator.setEnabled(checked);
-                        if (checked) {
-                            Vibrator.feed();
-                        }
-                        if (root.__completed) {
+                        height: 80
+                        width: parent.width
+                        text: qsTr("Language")
+                        checked: Logic.lang === "ru"
+                        uncheckedIcon: "qrc:/resources/icons/ru.svg"
+                        checkedIcon: "qrc:/resources/icons/eng.svg"
+                        onClicked: {
+                            if (checked) {
+                                Logic.lang = "ru";
+                            } else {
+                                Logic.lang = "en";
+                            }
                             SoundManager.feedCatPlay();
                         }
                     }
-                }
-                Item {
-                    height: 152
-                    width: parent.width
+                    Controls.Switch {
+                        id: systemThemeSwitch
 
-                    Rectangle {
-                        anchors.fill: parent
-                        color: ThemeManager.currentTheme["themeSwitcherHandleColor"]
-                        opacity: ThemeManager.currentTheme["themeSwitcherOpacity"]
-                    }
-                    Column {
-                        id: volumeColumn
-
-                        anchors.verticalCenter: parent.verticalCenter
+                        height: 80
                         width: parent.width
-                        spacing: 10
+                        text: qsTr("System theme")
+                        checked: ThemeManager.followsSystem
+                        uncheckedIcon: "qrc:/resources/icons/on.svg"
+                        checkedIcon: "qrc:/resources/icons/off.svg"
+                        onClicked: {
+                            // turning it off keeps the theme that is shown right now
+                            ThemeManager.themeMode = checked ? 0
+                                                             : ThemeManager.currentThemeIndex + 1;
+                            // clicking replaced the binding with a fixed value
+                            checked = Qt.binding(function() { return ThemeManager.followsSystem; });
+                            SoundManager.feedCatPlay();
+                        }
+                    }
+                    Controls.Switch {
+                        id: themeSwitch
 
-                        Controls.Label {
+                        height: 80
+                        width: parent.width
+                        text: qsTr("Theme")
+                        // shows the theme in use; choosing one stops following the system
+                        checked: ThemeManager.currentThemeIndex === 0
+                        uncheckedIcon: "qrc:/resources/icons/sun.svg"
+                        checkedIcon: "qrc:/resources/icons/moon.svg"
+                        onClicked: {
+                            ThemeManager.themeMode = checked ? 1 : 2;
+                            checked = Qt.binding(function() { return ThemeManager.currentThemeIndex === 0; });
+                            SoundManager.feedCatPlay();
+                        }
+                    }
+                    Controls.Switch {
+                        id: vibrationSwitch
+
+                        height: 80
+                        width: parent.width
+                        text: qsTr("Vibration")
+                        checked: Logic.vibrationEnabled
+                        uncheckedIcon: "qrc:/resources/icons/on.svg"
+                        checkedIcon: "qrc:/resources/icons/off.svg"
+                        onCheckedChanged: {
+                            Logic.vibrationEnabled = checked;
+                            Vibrator.setEnabled(checked);
+                            if (checked) {
+                                Vibrator.feed();
+                            }
+                            if (root.__completed) {
+                                SoundManager.feedCatPlay();
+                            }
+                        }
+                    }
+                    // Play Games account: the player's name, or a sign-in button
+                    Item {
+                        visible: GameServices.available
+                        height: 80
+                        width: parent.width
+
+                        Rectangle {
+                            anchors.fill: parent
+                            color: ThemeManager.currentTheme["themeSwitcherHandleColor"]
+                            opacity: ThemeManager.currentTheme["themeSwitcherOpacity"]
+                        }
+
+                        Column {
                             anchors {
                                 left: parent.left
                                 leftMargin: 40
+                                right: accountButton.visible ? accountButton.left : parent.right
+                                rightMargin: accountButton.visible ? 12 : 40
+                                verticalCenter: parent.verticalCenter
                             }
-                            text: qsTr("Volume")
+
+                            Controls.Label {
+                                text: "Play Games"
+                            }
+                            // the signed-in player, under the title
+                            Controls.Label {
+                                width: parent.width
+                                visible: GameServices.signedIn
+                                text: GameServices.playerName || qsTr("Signed in")
+                                font.pointSize: 12
+                                opacity: 0.7
+                                elide: Text.ElideRight
+                            }
                         }
-                        Controls.VolumeSlider {
+                        // only for signing in: Play Games v2 has no sign-out or account switch in
+                        // the game; the account of the game is changed in the Play Games settings,
+                        // and the game picks up the new player when it comes back to the foreground
+                        Controls.MenuButton {
+                            id: accountButton
+
                             anchors {
-                                left: parent.left
                                 right: parent.right
-                                margins: 32
+                                rightMargin: 40
+                                verticalCenter: parent.verticalCenter
                             }
-                            value: Logic.soundVolume
-                            onMoved: {
-                                Qt.callLater(function (position) {
-                                    SoundManager.updateVolume(position);
-                                    SoundManager.feedCatPlay();
-                                    Logic.soundVolume = position;
-                                }, position);
+                            width: 160
+                            height: 50
+                            visible: !GameServices.signedIn
+                            text: qsTr("SIGN IN")
+                            font.pointSize: 14
+                            onClicked: GameServices.signIn()
+                        }
+                    }
+                    Item {
+                        height: 152
+                        width: parent.width
+
+                        Rectangle {
+                            anchors.fill: parent
+                            color: ThemeManager.currentTheme["themeSwitcherHandleColor"]
+                            opacity: ThemeManager.currentTheme["themeSwitcherOpacity"]
+                        }
+                        Column {
+                            id: volumeColumn
+
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width
+                            spacing: 10
+
+                            Controls.Label {
+                                anchors {
+                                    left: parent.left
+                                    leftMargin: 40
+                                }
+                                text: qsTr("Volume")
+                            }
+                            Controls.VolumeSlider {
+                                anchors {
+                                    left: parent.left
+                                    right: parent.right
+                                    margins: 32
+                                }
+                                value: Logic.soundVolume
+                                onMoved: {
+                                    Qt.callLater(function (position) {
+                                        SoundManager.updateVolume(position);
+                                        SoundManager.feedCatPlay();
+                                        Logic.soundVolume = position;
+                                    }, position);
+                                }
                             }
                         }
                     }

@@ -14,6 +14,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+        gameservices.cpp \
         main.cpp \
         qmltranslator.cpp \
         sfxpool.cpp \
@@ -27,6 +28,7 @@ lupdate_only {
                 qml/pages/Rules.qml \
                 qml/pages/Score.qml \
                 qml/pages/Settings.qml \
+                qml/controls/GameServicesButtons.qml \
                 qml/singletons/ThemeManager.qml
 
 }
@@ -53,7 +55,9 @@ DISTFILES += \
     android/gradle/wrapper/gradle-wrapper.properties \
     android/gradlew \
     android/gradlew.bat \
-    android/res/values/libs.xml
+    android/res/values/libs.xml \
+    android/res/values/game_services.xml \
+    android/src/com/sinel/feedyourcat/GameServices.java
 
 APP_VERSION = 1.0.0
 APP_BUILD = 1000
@@ -95,6 +99,7 @@ ios {
 
 TRANSLATIONS += QmlLanguage_ru.ts
 HEADERS += \
+    gameservices.h \
     qmltranslator.h \
     sfxpool.h \
     vibrator.h

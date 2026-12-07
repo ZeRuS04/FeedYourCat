@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play Games Services ids. Fill them in from Play Console
+     (Play Games Services > Setup / Achievements / Leaderboards).
+     While gs_app_id is empty the game services are off.
+     The names after gs_ are the keys from the design sheet. -->
+<resources>
+    <string name="gs_app_id" translatable="false">562745405735</string>
+
+    <!-- leaderboards -->
+    <string name="gs_fed_cats_game" translatable="false">CgkIp-L1sbAQEAIQAw</string>
+    <string name="gs_fed_cats_total" translatable="false">CgkIp-L1sbAQEAIQBA</string>
+    <string name="gs_best_streak" translatable="false">CgkIp-L1sbAQEAIQBQ</string>
+    <string name="gs_time_total" translatable="false">CgkIp-L1sbAQEAIQBg</string>
+
+    <!-- achievements -->
+    <string name="gs_fed_game_1" translatable="false">CgkIp-L1sbAQEAIQBw</string>
+    <string name="gs_fed_game_25" translatable="false">CgkIp-L1sbAQEAIQCA</string>
+    <string name="gs_fed_game_50" translatable="false">CgkIp-L1sbAQEAIQCQ</string>
+    <string name="gs_fed_game_100" translatable="false">CgkIp-L1sbAQEAIQCg</string>
+    <string name="gs_fed_game_200" translatable="false">CgkIp-L1sbAQEAIQCw</string>
+    <string name="gs_fed_game_300" translatable="false">CgkIp-L1sbAQEAIQDA</string>
+    <string name="gs_fed_total_500" translatable="false">CgkIp-L1sbAQEAIQDQ</string>
+    <string name="gs_fed_total_5000" translatable="false">CgkIp-L1sbAQEAIQDg</string>
+    <string name="gs_fed_total_50000" translatable="false">CgkIp-L1sbAQEAIQDw</string>
+    <string name="gs_games_10" translatable="false">CgkIp-L1sbAQEAIQEA</string>
+    <string name="gs_games_100" translatable="false">CgkIp-L1sbAQEAIQEQ</string>
+    <string name="gs_games_500" translatable="false">CgkIp-L1sbAQEAIQEg</string>
+    <string name="gs_streak_10" translatable="false">CgkIp-L1sbAQEAIQEw</string>
+    <string name="gs_streak_20" translatable="false">CgkIp-L1sbAQEAIQFA</string>
+    <string name="gs_streak_30" translatable="false">CgkIp-L1sbAQEAIQFQ</string>
+    <string name="gs_time_1h" translatable="false">CgkIp-L1sbAQEAIQFg</string>
+    <string name="gs_time_10h" translatable="false">CgkIp-L1sbAQEAIQFw</string>
+    <string name="gs_clean_game" translatable="false">CgkIp-L1sbAQEAIQGA</string>
+    <string name="gs_tiger_fed" translatable="false">CgkIp-L1sbAQEAIQGQ</string>
+    <string name="gs_close_call" translatable="false">CgkIp-L1sbAQEAIQGg</string>
+    <string name="gs_stingy" translatable="false">CgkIp-L1sbAQEAIQGw</string>
+</resources>

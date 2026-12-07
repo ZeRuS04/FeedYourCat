@@ -38,6 +38,8 @@ ApplicationWindow {
         console.log(Common.getDefaultFont(),Common.getDefaultFont())
         SoundManager.updateVolume(Logic.soundVolume);
         Vibrator.setEnabled(Logic.vibrationEnabled);
+        // singletons are created on first use; this one only listens to the game
+        Achievements.isUnlocked("");
         root.showFullScreen();
     }
 
