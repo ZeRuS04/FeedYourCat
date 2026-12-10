@@ -59,8 +59,10 @@ DISTFILES += \
     android/res/values/game_services.xml \
     android/src/com/sinel/feedyourcat/GameServices.java
 
-APP_VERSION = 1.0.0
-APP_BUILD = 1000
+APP_VERSION = 1.1.0
+# Version digits plus one digit for internal rebuilds of the same version:
+# 0.9.8 -> 980, 1.1.0 -> 1100, a fixed 1.1.0 -> 1101
+APP_BUILD = 1100
 
 android {
     ANDROID_PACKAGE_SOURCE_DIR = $$PWD/android
